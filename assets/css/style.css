@@ -1,5 +1,33 @@
 /* Permlive VK Mini App — style as permlive.ru 2026 */
-@import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=IBM+Plex+Serif:wght@400;500&display=swap');
+/* Шрифты — как на сайте (static/css/style.css): Cakra дисплейный,
+   Roboto Slab текстовый. Файлы лежат в assets/fonts/. */
+@font-face {
+  font-family: 'Cakra';
+  src: url('../fonts/Cakra-Normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Roboto Slab';
+  src: url('../fonts/RobotoSlab-cyrillic.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Roboto Slab';
+  src: url('../fonts/RobotoSlab-latin.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Roboto Slab';
+  src: url('../fonts/RobotoSlab-latinext.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 :root{
   --red:#e14425;
@@ -19,7 +47,7 @@
   --vk-safe-bottom:max(var(--vk-inset-bottom), env(safe-area-inset-bottom, 0px));
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--dark);font-family:'Jost',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--dark);font-family:'Roboto Slab',Georgia,serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 a:hover{color:var(--red)}
 .concert-card:hover{color:inherit !important}
@@ -165,7 +193,7 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
   .pl-map-calendar-modal--open{transform:translateY(0)}
 }
 .pl-map-mcal__head{display:flex;align-items:center;gap:6px;margin-bottom:10px}
-.pl-map-mcal__label{flex:1;text-align:center;font-family:'IBM Plex Serif',serif;font-weight:600}
+.pl-map-mcal__label{flex:1;text-align:center;font-family:'Cakra','Roboto Slab',Georgia,serif;font-weight:600}
 .pl-map-mcal__nav{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}
 .pl-map-mcal__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .pl-map-mcal__wd{font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:#999;text-align:center;padding:2px 0 6px}
@@ -194,17 +222,56 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 @media(max-width:768px){.horizontal-slider-arrow{display:none}}
 
 /* Card — info slightly smaller than image like site: image 180, info 100-110, card 290 */
-.concert-card{flex:0 0 170px;width:170px;min-height:262px;border-radius:var(--card-radius);overflow:hidden;background:var(--card-bg-color,#f0f0f0);display:flex;flex-direction:column;text-decoration:none;color:var(--dark)}
+.concert-card{position:relative;flex:0 0 170px;width:170px;min-height:262px;border-radius:var(--card-radius);overflow:hidden;background:var(--card-bg-color,#f0f0f0);display:flex;flex-direction:column;text-decoration:none;color:var(--dark)}
 @media(min-width:768px){.concert-card{flex:0 0 190px;width:190px;min-height:272px}}
 .card-img-wrapper{position:relative;width:100%;height:180px;flex:0 0 180px;overflow:hidden;background:linear-gradient(135deg,#e8e8e8,#f5f5f5)}
 @media(min-width:768px){.card-img-wrapper{height:190px;flex:0 0 190px}}
 .card-img{width:100%;height:100%;object-fit:cover;display:block}
 .card-img-placeholder{width:100%;height:100%;background:linear-gradient(135deg,#e8e8e8,#f5f5f5)}
-.card-like{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.card-like i{color:#ccc;font-size:14px}
-.card-like.liked i{color:var(--red)}
+.card-like{position:absolute;top:10px;right:10px;min-width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;gap:3px;padding:0 8px;cursor:pointer;z-index:6;overflow:visible}
+.card-like i{color:#ccc;font-size:14px;transition:transform .2s ease,color .2s ease}
+.card-like.liked i{color:#ff5a1f}
+.card-like-count{font-size:10px;font-weight:700;color:#ff5a1f;line-height:1}
+.card-like.like-burst i{animation:cardHeartBurst .4s ease-out}
+.card-like.like-fade i{animation:cardHeartFade .3s ease-out}
+@keyframes cardHeartBurst{0%{transform:scale(1)}30%{transform:scale(1.5)}60%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes cardHeartFade{0%{transform:scale(1);opacity:1}50%{transform:scale(.7);opacity:.5}100%{transform:scale(1);opacity:1}}
+.like-particle{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;pointer-events:none;animation:cardParticleBurst .6s ease-out forwards}
+@keyframes cardParticleBurst{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--px,0px)),calc(-50% + var(--py,0px))) scale(0)}}
 .card-badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.8);color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:600}
 .card-badge.new-badge{background:var(--red)}
+/* Бейджи — зеркало site card_badges: распродано сверху, Пушкин/сеансы снизу */
+.card-badge.sold-out-badge{background:#5c5c66}
+.card-badge.pushkin-badge{top:auto;bottom:10px;left:auto;right:10px;background:#fff;color:#b00020}
+/* Чип покупки на карточке — зеркало site card-buy-chip (градиенты брендов) */
+.card-buy-chip{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:6;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;background:linear-gradient(135deg,var(--red,#e14425) 0%,#ff6b4a 100%);color:#fff !important;font-weight:700;font-size:11px;line-height:1;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 15px rgba(225,68,37,.4),0 0 22px rgba(225,68,37,.4),inset 0 1px 0 rgba(255,255,255,.2);cursor:pointer;text-decoration:none;transition:transform .3s ease,box-shadow .3s ease}
+.card-buy-chip:hover{transform:translateX(-50%) translateY(-2px) scale(1.05);color:#fff !important}
+.card-buy-chip:active{transform:translateX(-50%) translateY(0) scale(1)}
+.card-buy-chip-logo{width:14px;height:14px;object-fit:contain;flex-shrink:0;display:block}
+.card-buy-chip i{font-size:12px}
+.card-buy-chip-old{opacity:.6;font-weight:500;text-decoration-thickness:1.5px}
+.card-buy-chip--mts{background:linear-gradient(135deg,#e30611 0%,#ff1f2a 100%) !important;box-shadow:0 4px 15px rgba(227,6,17,.4),0 0 22px rgba(227,6,17,.4),inset 0 1px 0 rgba(255,255,255,.2) !important}
+.card-buy-chip--mts .card-buy-chip-logo{filter:brightness(0) invert(1)}
+.card-buy-chip--ticketland{background:#f4f4f5 !important;color:#111 !important;box-shadow:0 4px 15px rgba(255,255,255,.55),0 0 18px rgba(255,255,255,.35),inset 0 1px 0 rgba(255,255,255,.85) !important}
+.card-buy-chip--ticketland .card-buy-chip-logo{height:13px;width:auto}
+.card-buy-chip--yandex{background:linear-gradient(135deg,#FFCC00 0%,#FFD700 100%) !important;color:#000 !important;box-shadow:0 4px 15px rgba(255,204,0,.4),0 0 22px rgba(255,204,0,.4),inset 0 1px 0 rgba(255,255,255,.3) !important}
+.card-buy-chip--yandex i{color:#000 !important}
+.card-buy-chip--afisha{background:#B0154F !important;box-shadow:0 4px 15px rgba(176,21,79,.4),0 0 22px rgba(176,21,79,.4),inset 0 1px 0 rgba(255,255,255,.2) !important}
+.card-buy-chip--kassir{background:linear-gradient(135deg,#141920 0%,#2b3245 100%) !important;box-shadow:0 4px 15px rgba(20,25,32,.45),0 0 22px rgba(255,197,0,.4),inset 0 1px 0 rgba(255,255,255,.15) !important}
+.card-buy-chip--qtickets{background:linear-gradient(135deg,#00b4d8 0%,#0077b6 100%) !important}
+/* Стопка логотипов офферов — зеркало site card-offer-chips:
+   вертикально ПОД лайком справа, не ссылки (клик — по карточке). */
+.card-offer-chips{position:absolute;top:52px;right:12px;display:flex;flex-direction:column;gap:4px;z-index:6;pointer-events:none}
+.card-offer-chip{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.18);overflow:hidden}
+.card-offer-chip img{width:14px;height:14px;object-fit:contain;display:block}
+.card-offer-chip--mts img{filter:brightness(0) invert(1)}
+.card-offer-chip--ticketland img{width:auto;height:12px}
+/* «Стакан» наполненности — как site .cal-fill: заливка снизу вверх на --fill% */
+.calendar-date.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.10) var(--fill,0%),rgba(0,0,0,0) var(--fill,0%))}
+.calendar-date.selected.cal-fill,.calendar-date.in-range.cal-fill{background-image:none}
+.pl-map-mcal__day.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.10) var(--fill,0%),rgba(0,0,0,0) var(--fill,0%))}
+/* Дисплейный шрифт Cakra — как на сайте: заголовки, названия, цифры */
+.card-title,.card-rank,.card-rating-badge,.card-rating,.section-title,.calendar-date__day,.calendar-month-label,.slider-title,.detail__title{font-family:'Cakra','Roboto Slab',Georgia,serif}
 .card-rating-badge{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.95);padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12);display:inline-flex;align-items:center;gap:4px}
 .card-rating-badge i{color:#ffc107;margin-right:2px}
 .card-rating-badge.featured{background:#ffc107}
@@ -307,7 +374,7 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 /* Map — без футера, на всю высоту, без белой полосы */
 #view-map{padding:0;position:relative;min-height:calc(100dvh - var(--header-h) - var(--vk-safe-top) - var(--vk-safe-bottom));height:calc(100dvh - var(--header-h) - var(--vk-safe-top) - var(--vk-safe-bottom));background:#f7f4ef;margin-top:0}
 .map{position:absolute;inset:0;width:100%;height:100%;background:#f7f4ef;top:0 !important}
-.leaflet-container{font-family:'Jost',Arial,sans-serif}
+.leaflet-container{font-family:'Roboto Slab',Georgia,serif}
 .pl-map-pin{display:flex;align-items:center;gap:6px;padding:6px 10px;border:2px solid var(--red);border-radius:999px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);font-weight:600;font-size:12px;white-space:nowrap}
 .pl-map-pin--paid{border-color:#f5b301}
 .pl-map-pin__time{color:var(--red);font-weight:700}
@@ -331,7 +398,7 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .sheet__img{width:100%;height:220px;object-fit:cover;border-radius:14px}
 .sheet__title{font-size:18px;font-weight:700;margin:12px 0 6px}
 .sheet__meta{font-size:13px;color:#666}
-.sheet__desc{font-family:'IBM Plex Serif',serif;font-size:14px;line-height:1.6;color:#333;margin-top:10px}
+.sheet__desc{font-family:'Roboto Slab',Georgia,serif;font-size:14px;line-height:1.6;color:#333;margin-top:10px}
 .sheet__actions{display:flex;gap:8px;margin-top:14px}
 .pl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
 .pl-btn--secondary{background:#fff;color:var(--dark);border:1px solid rgba(0,0,0,.12)}
@@ -394,8 +461,8 @@ body.map-tab-open #app{padding-bottom:0}
 body.vk-no-account .pl-map-balloon__like{display:none !important}
 /* цветок/композеры видны (раньше прятали до готовности VK-эндпоинтов);
    видимостью пункта «Для вас» управляет JS через инлайн-стиль */
-.pl-header-link{font-family:'Jost',Arial,sans-serif}
-.pl-tabbar__btn{font-family:'Jost',Arial,sans-serif}
+.pl-header-link{font-family:'Roboto Slab',Georgia,serif}
+.pl-tabbar__btn{font-family:'Roboto Slab',Georgia,serif}
 /* в минике нет /add/ — ссылка «полная форма» из композера propose ведёт в никуда */
 .pl-map-propose-composer .pl-map-propose-composer__hint a{display:none}
 
@@ -410,7 +477,7 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .detail__title{font-size:22px;font-weight:700;line-height:1.2;margin:0 0 8px;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .detail__hero-info{font-size:13.5px;font-weight:300;opacity:.95;text-align:center}
 .detail__hero-tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
-.detail-tag{font-family:'Jost',Arial,sans-serif;font-size:10.5px;font-weight:500;padding:5px 11px 3px;background:rgba(0,0,0,.45);border-radius:16px;color:#fff;text-transform:uppercase;letter-spacing:.5px;border:0;white-space:nowrap}
+.detail-tag{font-family:'Roboto Slab',Georgia,serif;font-size:10.5px;font-weight:500;padding:5px 11px 3px;background:rgba(0,0,0,.45);border-radius:16px;color:#fff;text-transform:uppercase;letter-spacing:.5px;border:0;white-space:nowrap}
 .detail-tag[data-type="extreme"]{background:hsla(0,0%,12%,.8)}
 .detail-tag[data-type="extreme"][data-index="1"]{background:hsla(0,0%,22%,.8)}
 .detail-tag[data-type="extreme"][data-index="2"]{background:hsla(0,0%,8%,.85)}
@@ -443,6 +510,8 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .detail-ticket--kassir{background:linear-gradient(135deg,#141920,#2b3245);color:#fff;box-shadow:0 4px 15px rgba(20,25,32,.45),0 0 12px rgba(255,197,0,.15)}
 .detail-ticket--kassir img{width:20px;height:20px;border-radius:50%}
 .detail-ticket--kassir:hover{color:#fff}
+.detail-ticket--qtickets{background:linear-gradient(135deg,#0f172a,#115e59);color:#fff;box-shadow:0 4px 15px rgba(15,23,42,.45),0 0 12px rgba(59,217,204,.18)}
+.detail-ticket--qtickets:hover{color:#fff}
 .detail-route--yandex{background:#fc0 !important;color:#000 !important;border-color:#fc0 !important}
 .detail__performers{margin-top:14px}
 .detail__performers h3{font-size:15px;margin:0 0 8px}
@@ -464,7 +533,7 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .detail__rating-badge.featured i{color:#222}
 .detail__actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .detail__actions .pl-btn{flex:1;min-width:140px;justify-content:center}
-.detail__desc{font-family:'IBM Plex Serif',serif;font-size:15px;line-height:1.65;color:#333;margin-top:16px;word-break:break-word}
+.detail__desc{font-family:'Roboto Slab',Georgia,serif;font-size:15px;line-height:1.65;color:#333;margin-top:16px;word-break:break-word}
 .detail__desc a{color:var(--red);text-decoration:none}
 .vk-promo-box{background:#fc0;border-radius:14px;padding:12px 14px;margin-top:16px;text-align:left}
 .vk-promo-box h3{font-size:16px;margin:0 0 4px}
@@ -474,6 +543,8 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .vk-promo-cond{color:#666;font-size:13px}
 .vk-promo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .vk-promo-code{display:inline-flex;align-items:center;gap:8px;font-family:monospace;font-size:15px;font-weight:700;letter-spacing:.05em;color:#222;background:#f5f5f5;border:1px dashed #999;border-radius:8px;padding:6px 12px;cursor:pointer}
+.vk-promo-go{font-size:13px;font-weight:600;color:var(--red);text-decoration:none;white-space:nowrap}
+.vk-promo-go:hover{text-decoration:underline}
 .vk-promo-ad{margin:8px 0 0;color:#999;font-size:9px;white-space:normal}
 .vk-pushkin-box{background:#f5f5f5;border-left:4px solid #b00020;border-radius:14px;padding:12px 14px;margin-top:16px;text-align:left}
 .vk-pushkin-box h3{font-size:16px;margin:0 0 4px}

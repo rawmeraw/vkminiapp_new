@@ -942,6 +942,21 @@ body.pl-map-fs #map {
     color: #fff;
 }
 
+.pl-map-balloon__ticket--qtickets {
+    background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.45), 0 0 12px rgba(59, 217, 204, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.pl-map-balloon__ticket--qtickets img {
+    filter: none;
+}
+
+.pl-map-balloon__ticket--qtickets span,
+.pl-map-balloon__ticket--qtickets i {
+    color: #fff;
+}
+
 /* Промокоды Яндекс Афиши в шторке «свайп вверх» — вместо кнопки покупки.
    Те же классы yandex-promo-* используются на детальной странице
    (post-detail-extracted.css), поэтому стили заскоуплены под .pl-map-balloon. */

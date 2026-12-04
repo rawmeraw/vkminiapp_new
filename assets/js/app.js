@@ -1,5 +1,6 @@
 /* Permlive VK Mini App — app.js (real API, timezone fix, 2 months, timeline separate) */
 const API_BASE = 'https://permlive.ru';
+const TICKET_CLICK_SOURCE = 'vkapp';
 const bridge = window.vkBridge;
 try{ bridge && bridge.send('VKWebAppInit'); }catch(e){}
 (function(){
@@ -17,6 +18,31 @@ try{ bridge && bridge.send('VKWebAppInit'); }catch(e){}
     return origFetch(input, init);
   };
 })();
+
+
+// Пинг кликов по билетам → /api/ticket-click/ (как ticket-click.js на сайте).
+// Fire-and-forget; короткие ссылки permlive.ru/xxxxxx пропускаем — их
+// посчитает сам редирект. Источник — data-ticket-source или TICKET_CLICK_SOURCE.
+document.addEventListener('click', function(e){
+  var a = e.target && e.target.closest ? e.target.closest('a.js-ticket-ping[data-concert-id]') : null;
+  if(!a) return;
+  try{
+    if(/permlive\.ru\/[A-Za-z0-9]{6}/.test(a.href || '')) return;
+    var body = JSON.stringify({
+      concert_id: a.dataset.concertId,
+      source: a.dataset.ticketSource || TICKET_CLICK_SOURCE,
+      url: a.href || ''
+    });
+    if(navigator.sendBeacon){
+      navigator.sendBeacon(API_BASE + '/api/ticket-click/', new Blob([body], {type:'application/json'}));
+    } else {
+      fetch(API_BASE + '/api/ticket-click/', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: body, keepalive:true
+      }).catch(function(){});
+    }
+  }catch(err){}
+}, true);
 
 const $ = s=>document.querySelector(s);
 const $$ = s=>[...document.querySelectorAll(s)];
@@ -367,6 +393,7 @@ const state = {
   selectedDate: null,
   range: null,
   datesWithEvents: new Set(),
+  dateCounts: {},
   concerts: [],
   upcomingPool: [],
   top10Pool: [],
@@ -876,6 +903,7 @@ async function switchCity(slug, opts){
   state.upcomingTotalCache=0;
   state.detailCache={};
   state.datesWithEvents=new Set();
+  state.dateCounts={};
   try{ closeDetail(false); }catch(e){}
   renderCalendarStrip();
   renderSliderSkeletons();
@@ -1183,10 +1211,10 @@ function rebuildPools(){
     return a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||'');
   }).slice(0, 30);
   state.upcomingPool = future.slice().sort((a,b)=> a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
-  // Промокоды: яндекс-билеты от 1000 ₽, по рейтингу — как подборка на сайте
+  // Промокоды: яндекс-билеты от 1000 руб., по рейтингу — как подборка на сайте
   state.promoPool = future.filter(c=>{
     try{
-      const v = c.ticket_vendor || ticketVendor(c.tickets);
+      const v = c.ticket_vendor || c.ticket_brand || ticketVendor(c.tickets);
       return v === 'yandex' && Number(c.price) >= 1000;
     }catch(e){ return false; }
   }).sort((a,b)=> parseFloat(b.cached_rating||0)-parseFloat(a.cached_rating||0) || a.date.localeCompare(b.date));
@@ -1203,7 +1231,11 @@ function rebuildPools(){
   state.freePool = future.filter(c=> c.price !== '' && Number(c.price) === 0)
     .sort((a,b)=> a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
   // В календаре отмечаем только будущие даты (прошлые — из пулов отмотки таймлайна)
-  if (!state.datesWithEvents.size) state.datesWithEvents = new Set(state.concerts.filter(c=>c.date>=state.todayISO).map(c => c.date));
+  if (!state.datesWithEvents.size){
+    state.datesWithEvents = new Set(state.concerts.filter(c=>c.date>=state.todayISO).map(c => c.date));
+    state.dateCounts = {};
+    for(const c of state.concerts){ if(c.date>=state.todayISO) state.dateCounts[c.date]=(state.dateCounts[c.date]||0)+1; }
+  }
 }
 
 // Полный пул (500) — только для счётчика, таймлайнов и фильтров; идёт фоном после first paint
@@ -1235,6 +1267,7 @@ async function loadData(){
   ]).then(rs => rs.map(r => r.status === 'fulfilled' ? r.value : null));
   if(calRes && Array.isArray(calRes.dates)){
     state.datesWithEvents = new Set(calRes.dates);
+    if(calRes.counts && typeof calRes.counts==='object') state.dateCounts = calRes.counts;
     if(calRes.today) state.todayISO = calRes.today;
   }
   // счётчик из кэша — покажем сразу, точное значение приедет с полным пулом
@@ -1500,16 +1533,36 @@ function updateMonthLabel(){
   const m=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'][today.getMonth()];
   lbl.textContent=m.charAt(0).toUpperCase()+m.slice(1)+' '+today.getFullYear();
 }
+// «Стакан» наполненности календаря — зеркало calendar_tags.render_calendar:
+// min→max-нормализация по sqrt (p90 ×1.5 cap), пол 20% у дней с событиями.
+function calendarFillScale(){
+  const vals = Object.values(state.dateCounts||{}).map(Number).filter(v=>v>0).sort((a,b)=>a-b);
+  if(!vals.length) return null;
+  const minCount = vals[0];
+  const p90 = vals[Math.floor(vals.length*0.9)];
+  const maxCount = Math.min(vals[vals.length-1], Math.max(p90*1.5, p90+15));
+  const sMin = Math.sqrt(minCount);
+  const sSpan = Math.max(1e-9, Math.sqrt(maxCount)-sMin);
+  return {minCount, maxCount, sMin, sSpan};
+}
+function calendarFillPct(count, scale){
+  if(!count) return 0;
+  if(!scale || scale.maxCount<=scale.minCount) return 60;
+  return Math.min(100, Math.max(20, 20 + Math.floor(80*(Math.sqrt(count)-scale.sMin)/scale.sSpan)));
+}
+
 function renderCalendarStrip(){
   const inner=els.calendarInner;
   inner.innerHTML='';
   updateMonthLabel();
+  const fillScale = calendarFillScale();
   const today=parseISO(state.todayISO);
   const totalDays = 60;
   for(let i=0;i<totalDays;i++){
     const d=new Date(today); d.setDate(today.getDate()+i);
     const iso=toISO(d);
     const has = state.datesWithEvents.has(iso) || state.datesWithEvents.size===0;
+    const cnt = Number(state.dateCounts[iso]||0);
     const inRange = isInRange(iso);
     const sel = state.selectedDate ? (state.range ? inRange : iso===state.selectedDate) : false;
     const isWeekend=d.getDay()===0||d.getDay()===6;
@@ -1517,6 +1570,11 @@ function renderCalendarStrip(){
     el.className='calendar-date'+(sel?' selected':'')+(isWeekend?' calendar-date--weekend':'');
     if(inRange && state.range) el.classList.add('in-range');
     if(!has) el.classList.add('calendar-date--empty');
+    if(cnt>0){
+      el.classList.add('cal-fill');
+      el.style.setProperty('--fill', calendarFillPct(cnt, fillScale)+'%');
+      el.title = `${cnt} событ.`;
+    }
     el.dataset.date=iso;
     el.disabled = !has;
     el.setAttribute('aria-disabled', String(!has));
@@ -1627,10 +1685,12 @@ function renderMonth(){
   const grid=document.createElement('div'); grid.className='pl-map-mcal__grid';
   ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach((n,i)=>{ const w=document.createElement('div'); w.className='pl-map-mcal__wd'+(i>=5?' pl-map-mcal__wd--weekend':''); w.textContent=n; grid.appendChild(w); });
   const first=new Date(y,m,1); const offset=(first.getDay()+6)%7; const daysIn=new Date(y,m+1,0).getDate();
+  const mcalFill = calendarFillScale();
   for(let i=0;i<offset;i++){ const e=document.createElement('div'); e.style.aspectRatio='1'; grid.appendChild(e); }
   for(let d=1;d<=daysIn;d++){
     const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const has = state.datesWithEvents.has(ds);
+    const cnt = Number(state.dateCounts[ds]||0);
     const past = ds < state.todayISO;
     const wd=new Date(y,m,d).getDay();
     const btn=document.createElement('button'); btn.className='pl-map-mcal__day'; if(wd===0||wd===6) btn.classList.add('pl-map-mcal__day--weekend');
@@ -1643,6 +1703,11 @@ function renderMonth(){
     if(past || isEmpty){ btn.classList.add('pl-map-mcal__day--muted'); btn.disabled=true; }
     else if(!state.range && ds===state.selectedDate) btn.classList.add('pl-map-mcal__day--selected');
     else if(ds===state.todayISO && !inSelRange) btn.classList.add('pl-map-mcal__day--today');
+    if(cnt>0){
+      btn.classList.add('cal-fill');
+      btn.style.setProperty('--fill', calendarFillPct(cnt, mcalFill)+'%');
+      btn.title = `${cnt} событ.`;
+    }
     if(!past && has) btn.onclick=()=> handleMonthDayClick(ds);
     grid.appendChild(btn);
   }
@@ -1723,7 +1788,7 @@ function sessionMetaText(c){
 }
 
 // Чипы промокодов Яндекс Афиши на карточках слайдеров: показываем только
-// концертам из promoPool (яндекс-билеты от 1000 ₽). Тап — копирование кода
+// концертам из promoPool (яндекс-билеты от 1000 руб.). Тап — копирование кода
 // (preventDefault, чтобы не сработал переход на деталку).
 function promoChipsHTML(c){
   if(!c || !c.slug) return '';
@@ -1733,7 +1798,7 @@ function promoChipsHTML(c){
   const chips = promos.slice(0,4).map(p=>{
     const code = p.code || '';
     if(!code) return '';
-    const tip = [p.discount_text, 'при заказе от '+(p.min_price||0)+' ₽',
+    const tip = [p.discount_text, 'при заказе от '+(p.min_price||0)+' руб.',
       p.new_only ? 'только для новых' : 'для всех'].filter(Boolean).join(' · ');
     return `<button type="button" class="card-promo-chip vk-promo-code" data-code="${esc(code)}" title="${esc(tip)} — нажмите, чтобы скопировать" onclick="event.preventDefault();copyVkPromo(this)"><span class="vk-promo-code-text">${esc(code)}</span></button>`;
   }).join('');
@@ -1755,10 +1820,10 @@ function cardHTML(c, opts={}){
   } else {
     if(ratingVal && ratingNum>=4) ratingBadge = `<div class="card-rating-badge ${ratingNum>=5?'featured':''}"><i class="fa-solid fa-star"></i> ${esc(ratingVal)}</div>`;
   }
-  let priceTag = c.price===0? 'бесплатно' : c.price? `${c.price}₽`: '';
+  let priceTag = c.price===0? 'бесплатно' : c.price? `${c.price}руб.`: '';
   // «Цена снизилась»: зачёркнутая старая цена + новая (как на сайте).
   if(isPriceDrop && c.old_price && c.price){
-    priceTag = `<span class="card-price-drop"><s>${esc(String(c.old_price))}₽</s> ${esc(String(c.price))}₽</span>`;
+    priceTag = `<span class="card-price-drop"><s>${esc(String(c.old_price))}руб.</s> ${esc(String(c.price))}руб.</span>`;
   }
   let tagHtml='';
   if(!isTop10){
@@ -1783,12 +1848,20 @@ function cardHTML(c, opts={}){
   } else {
     dateText = fmtShortDate(dObj);
   }
-  // сердечко — только если у пользователя привязан аккаунт
+  // огонёк-лайк со счётчиком — только если у пользователя привязан аккаунт
+  const likesTotal = Number(c.likes_total||0);
   const heart = state.hasAccount
-    ? `<span class="card-like${state.likedIds[c.id]?' liked':''}" data-id="${c.id}" role="button" aria-label="Лайк"><i class="fa-solid fa-heart"></i></span>`
+    ? `<span class="card-like${state.likedIds[c.id]?' liked':''}" data-id="${c.id}" role="button" aria-label="Лайк"><i class="fa-solid fa-fire"></i>${likesTotal?`<span class="card-like-count">${likesTotal}</span>`:''}</span>`
     : '';
+  // бейджи как на сайте: распродано / Пушкинская карта
+  const badges = cardBadgesHTML(c);
+  // чип покупки с логотипом бренда + зачёркнутая старая цена
+  const buyChip = cardBuyChipHTML(c);
+  // стопка логотипов всех реф-офферов (2+)
+  const offerChips = cardOfferChipsHTML(c);
   return `<a class="concert-card" href="${href}" data-slug="${esc(slug)}" data-id="${c.id}" style="--card-bg-color:${esc(bg)}">
-    <div class="card-img-wrapper">${img}${rank}${ratingBadge}${heart}</div>
+    <div class="card-img-wrapper">${img}${rank}${ratingBadge}${badges}${heart}${offerChips}</div>
+    ${buyChip}
     <div class="card-info">
       <h3 class="card-title">${esc(c.title)}</h3>
       <div class="card-meta">${esc(dateText)} › ${venue}${sessionMetaText(c)}${priceTag? ' · '+priceTag:''}</div>
@@ -1797,6 +1870,52 @@ function cardHTML(c, opts={}){
       <div class="card-footer"><div class="card-tags">${tagHtml}</div></div>
     </div>
   </a>`;
+}
+
+const CARD_BRAND_LOGO = {
+  mts:'mts.webp', yandex:'yandex_afisha.svg', afisha:'afisha.svg',
+  kassir:'kassir.svg', ticketland:'ticketland.svg', qtickets:'qtickets.svg'
+};
+function cardBrandLogo(brand, cls){
+  const f = CARD_BRAND_LOGO[brand];
+  return f ? `<img src="./assets/img/${f}" alt="" class="${cls}">` : '<i class="fa-solid fa-ticket"></i>';
+}
+
+// Бейджи карточки — зеркало blocks/card_badges.html.
+function cardBadgesHTML(c){
+  let out='';
+  if(c.is_sold_out && !c.is_cancelled)
+    out += '<div class="card-badge sold-out-badge" title="Все билеты распроданы"><i class="fa-solid fa-ticket"></i> Билеты закончились</div>';
+  if(c.is_pushkin_card)
+    out += '<div class="card-badge pushkin-badge" title="Можно оплатить Пушкинской картой"><i class="fa-solid fa-ticket"></i> Пушкинская карта</div>';
+  return out;
+}
+
+// Чип покупки — зеркало blocks/card_buy_chip.html: брендовый логотип +
+// «Купить от N руб.» + зачёркнутая старая цена (old_price с pricedrop).
+function cardBuyChipHTML(c){
+  if(c.is_sold_out || c.is_cancelled) return '';
+  const brand = c.ticket_brand || '';
+  const url = c.ticket_url || c.tickets || '';
+  if(!url) return '';
+  let label;
+  if(c.price===0) label='Бесплатно';
+  else if(c.price) label=`Купить от ${c.price} руб.`;
+  else label='Купить билет';
+  if(c.old_price && c.price && c.old_price!==c.price)
+    label = `<s class="card-buy-chip-old">${esc(String(c.old_price))} руб.</s> ${esc(String(c.price))} руб.`;
+  // span, не <a>: карточка сама — <a>, вложенный якорь невалиден.
+  // preventDefault гасит переход карточки в деталку, window.open — билет.
+  const jsUrl = String(url).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  return `<span class="card-buy-chip card-buy-chip--${esc(brand||'default')}" role="link" tabindex="0" data-concert-id="${esc(String(c.id))}" data-ticket-source="card" onclick="event.preventDefault();event.stopPropagation();window.open('${jsUrl}','_blank','noopener')" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();window.open('${jsUrl}','_blank','noopener')}">${cardBrandLogo(brand,'card-buy-chip-logo')}${label}</span>`;
+}
+
+// Стопка логотипов всех реф-офферов — зеркало blocks/card_offer_chips.html
+// (показываем при 2+ брендах, не ссылки — клик идёт по карточке).
+function cardOfferChipsHTML(c){
+  const brands = Array.isArray(c.offer_brands) ? c.offer_brands : [];
+  if(brands.length<2) return '';
+  return `<span class="card-offer-chips" aria-hidden="true">${brands.map(b=>`<span class="card-offer-chip card-offer-chip--${esc(b)}">${cardBrandLogo(b,'')}</span>`).join('')}</span>`;
 }
 
 function renderSliders(){
@@ -2101,7 +2220,7 @@ function renderTimeline(){
         : '';
       row.innerHTML=`<span class="schedule-time">${esc(c.time||'')}</span>
         <a class="schedule-title" href="#/event/${esc(slug)}/" data-slug="${esc(slug)}">${esc(c.title)} ${chipHtml} ${parseFloat(c.cached_rating)>=4 && !isPastDay? `<span style="background:#ffc107;border-radius:999px;padding:2px 6px;font-size:10px"><i class="fa-solid fa-star"></i> ${esc(c.display_rating)}</span>`:''}</a>
-        <span class="schedule-details">${esc(c.place_name||c.place?.name||'')} ${c.tags?.length? '› '+esc(c.tags[0].name):''} ${c.price===0?'› бесплатно': c.price? `› ${c.price}₽`:''}${sessionMetaText(c)}</span>`;
+        <span class="schedule-details">${esc(c.place_name||c.place?.name||'')} ${c.tags?.length? '› '+esc(c.tags[0].name):''} ${c.price===0?'› бесплатно': c.price? `› ${c.price}руб.`:''}${sessionMetaText(c)}</span>`;
       events.appendChild(row);
     });
     dayEl.appendChild(events);
@@ -2231,7 +2350,7 @@ function openSheet(c){
     <div class="sheet__meta"><i class="fas fa-calendar"></i> ${esc(fmtDay(parseISO(c.date)))} в ${esc(c.time||'')} · <i class="fas fa-location-dot"></i> ${esc(c.place_name||c.place?.name||'')} ${c.place?.address? '· '+esc(c.place.address):''}${sessionMetaText(c)}</div>
     ${c.tags?.length? `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${c.tags.map(t=> `<span class="tag" style="background:#f0f0f0">${esc(t.name)}</span>`).join('')}</div>`:''}
     <p class="sheet__desc">${esc(c.description||'Подробности на permlive.ru')}</p>
-    <div style="display:flex;gap:8px;margin-top:6px;color:#a97c00;font-weight:600">${c.price===0? 'Вход свободный' : c.price? `от ${c.price}₽` : ''} ${c.is_paid? '· <span style="color:#e14425">★ Топ</span>':''} <span id="sheet-rating" style="color:#222"><i class="fa-solid fa-star" style="color:#ffc107"></i> ${esc(c.display_rating||c.cached_rating||'')}</span></div>
+    <div style="display:flex;gap:8px;margin-top:6px;color:#a97c00;font-weight:600">${c.price===0? 'Вход свободный' : c.price? `от ${c.price}руб.` : ''} ${c.is_paid? '· <span style="color:#e14425">★ Топ</span>':''} <span id="sheet-rating" style="color:#222"><i class="fa-solid fa-star" style="color:#ffc107"></i> ${esc(c.display_rating||c.cached_rating||'')}</span></div>
     <div class="sheet__actions">
       <a class="pl-btn" href="${esc(siteEventUrl(slug))}" target="_blank" rel="noopener"><i class="fas fa-external-link"></i> Открыть на сайте</a>
       <button class="pl-btn pl-btn--secondary" id="sheet-map-btn"><i class="fas fa-map"></i> Показать на карте</button>
@@ -2396,19 +2515,29 @@ function ticketVendor(url){
   if(u.includes('afisha.yandex.ru') || (m && /^\d/.test(m[1]))) return 'yandex';
   if(u.includes('cake.permlive.ru/go')) return 'mts';
   if(u.includes('ticketland.ru')) return 'ticketland';
+  if(u.includes('qtickets')) return 'qtickets';
   return 'default';
 }
-function ticketBtnHTML(tickets, price, vendor){
+function ticketBtnHTML(tickets, price, vendor, cid){
   // vendor — ticket_vendor с сервера (уже с учётом ShortLink); фолбэк — локальное определение.
   // Цена живёт в крошке деталки, кнопка — только доступность + бренд оператора.
   const v = vendor || ticketVendor(tickets);
   const priceSuffix = price===0 ? ' — Бесплатно' : '';
-  if(v==='yandex') return `<a class="detail-ticket detail-ticket--yandex" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/yandex_afisha.svg" alt="Яндекс.Афиша"><span>Есть билеты на Яндекс.Афише</span></a>`;
-  if(v==='mts') return `<a class="detail-ticket detail-ticket--mts" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/mts.webp" alt="МТС Live"><span>Есть билеты на МТС Live</span></a>`;
-  if(v==='ticketland') return `<a class="detail-ticket detail-ticket--ticketland" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/ticketland.svg" alt="Ticketland"><span>Есть билеты на Ticketland</span></a>`;
-  if(v==='afisha') return `<a class="detail-ticket detail-ticket--afisha" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/afisha.svg" alt="Афиша"><span>Есть билеты на Афише</span></a>`;
-  if(v==='kassir') return `<a class="detail-ticket detail-ticket--kassir" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/kassir.svg" alt="KASSIR.RU"><span>Есть билеты на KASSIR.RU</span></a>`;
-  return `<a class="detail-ticket" href="${esc(tickets)}" target="_blank" rel="noopener"><i class="fas fa-ticket"></i><span>Купить билет${esc(priceSuffix)}</span></a>`;
+  let html;
+  if(v==='yandex') html = `<a class="detail-ticket detail-ticket--yandex" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/yandex_afisha.svg" alt="Яндекс.Афиша"><span>Есть билеты на Яндекс.Афише</span></a>`;
+  else if(v==='mts') html = `<a class="detail-ticket detail-ticket--mts" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/mts.webp" alt="МТС Live"><span>Есть билеты на МТС Live</span></a>`;
+  else if(v==='ticketland') html = `<a class="detail-ticket detail-ticket--ticketland" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/ticketland.svg" alt="Ticketland"><span>Есть билеты на Ticketland</span></a>`;
+  else if(v==='afisha') html = `<a class="detail-ticket detail-ticket--afisha" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/afisha.svg" alt="Афиша"><span>Есть билеты на Афише</span></a>`;
+  else if(v==='kassir') html = `<a class="detail-ticket detail-ticket--kassir" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/kassir.svg" alt="KASSIR.RU"><span>Есть билеты на KASSIR.RU</span></a>`;
+  else if(v==='qtickets') html = `<a class="detail-ticket detail-ticket--qtickets" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/qtickets.svg" alt="Qtickets"><span>Есть билеты на Qtickets</span></a>`;
+  else html = `<a class="detail-ticket" href="${esc(tickets)}" target="_blank" rel="noopener"><i class="fas fa-ticket"></i><span>Купить билет${esc(priceSuffix)}</span></a>`;
+  // Атрибуты для глобального пинга кликов (см. слушатель ниже).
+  if(cid){
+    html = html.replace('class="detail-ticket',
+      'class="detail-ticket js-ticket-ping" data-concert-id="' + esc(String(cid)) +
+      '" data-ticket-source="' + TICKET_CLICK_SOURCE + '"');
+  }
+  return html;
 }
 // Хук для карты (events-map.js): «свайп вверх» на пине догружает описание
 // и билетную ссылку, которых нет в коротком payload /api/concerts.
@@ -2434,13 +2563,14 @@ function yandexPromosHTML(c){
   const promos = c.yandex_promocodes || [];
   if(!promos.length) return '';
   const items = promos.map(p=>{
-    const cond = `при заказе от ${p.min_price} ₽${p.new_only ? ' · только для новых пользователей' : ' · для всех пользователей'}`;
+    const cond = `при заказе от ${p.min_price} руб.${p.new_only ? ' · только для новых пользователей' : ' · для всех пользователей'}`;
     return `<div class="vk-promo-item">`
       + `<div class="vk-promo-info"><span class="vk-promo-discount">${esc(p.discount_text||'')}</span> `
       + `<span class="vk-promo-cond">${esc(cond)}</span></div>`
       + `<div class="vk-promo-actions">`
       + `<button type="button" class="vk-promo-code" data-code="${esc(p.code||'')}" onclick="copyVkPromo(this)">`
       + `<span class="vk-promo-code-text">${esc(p.code||'')}</span> <i class="fa-solid fa-copy"></i></button>`
+      + (p.referral_link ? `<a class="vk-promo-go" href="${esc(p.referral_link)}" target="_blank" rel="nofollow noopener" title="Применить промокод">Использовать <i class="fas fa-arrow-right"></i></a>` : '')
       + `</div>`
       + (p.ad_marking ? `<p class="vk-promo-ad">${esc(p.ad_marking)}</p>` : '')
       + `</div>`;
@@ -2519,7 +2649,7 @@ function renderDetail(c, isFull){
   const routeHref = coords ? `https://yandex.ru/maps/?rtext=~${esc(coords)}` : '';
   const tickets = c.tickets || '';
   // Цену показываем в крошке всегда (как у Яндекс.Афиши) — кнопка больше цену не дублирует.
-  const pricePart = c.price===0 ? ' › Бесплатно' : (c.price ? ` › от ${c.price}₽` : '');
+  const pricePart = c.price===0 ? ' › Бесплатно' : (c.price ? ` › от ${c.price}руб.` : '');
   const infoStr = [datePart||'Дата уточняется', venuePart||''].filter(Boolean).join(' › ') + pricePart;
   const srcLink = c.link || '';
   const bands = (c.bands||[]).filter(b=>b && b.name);
@@ -2557,7 +2687,7 @@ function renderDetail(c, isFull){
         <h1 class="detail__title">${esc(c.title)}</h1>
         <div class="detail__hero-info">${esc(infoStr)}</div>
         ${tags? `<div class="detail__hero-tags">${tags}</div>`:''}
-        ${tickets? ticketBtnHTML(tickets, c.price, c.ticket_vendor):''}
+        ${tickets? ticketBtnHTML(tickets, c.price, c.ticket_vendor, c.id):''}
       </div>
     </div>
     ${yandexPromosHTML(c)}
@@ -2614,13 +2744,20 @@ async function toggleLike(concertId, btn){
     // обновляем состояние в пулах, чтобы перерендер не сбрасывал
     for(const pool of [state.concerts, state.top10Pool, state.upcomingPool, state.forYouPool]){
       for(const c of pool){
-        if(Number(c.id)===concertId){ c.display_rating=j.rating; c.cached_rating=j.rating; }
+        if(Number(c.id)===concertId){ c.display_rating=j.rating; c.cached_rating=j.rating; c.likes_total=j.count; }
       }
     }
     // обновляем все сердечки этого концерта на странице (карточки, попап, деталка, балуны карты)
     document.querySelectorAll(`.card-like[data-id="${concertId}"], .sheet-like[data-id="${concertId}"], .detail__like[data-id="${concertId}"]`).forEach(function(b){
       b.classList.toggle('liked', !!j.liked);
       b.style.pointerEvents='';
+      // счётчик лайков рядом с огоньком
+      let cntEl = b.querySelector('.card-like-count');
+      if(j.count>0){
+        if(!cntEl){ cntEl=document.createElement('span'); cntEl.className='card-like-count'; b.appendChild(cntEl); }
+        cntEl.textContent=j.count;
+      } else if(cntEl){ cntEl.remove(); }
+      cardLikeBurstFx(b, !!j.liked);
     });
     for(const k of Object.keys(state.detailCache||{})){
       const dc=state.detailCache[k];
@@ -2654,6 +2791,27 @@ async function toggleLike(concertId, btn){
     toast('Нет соединения, попробуйте позже');
   }finally{
     if(btn){ btn.style.pointerEvents=''; }
+  }
+}
+
+// Анимация лайка — зеркало site card-like.like-burst + частицы-искры.
+function cardLikeBurstFx(btn, liked){
+  if(!btn) return;
+  btn.classList.remove('like-burst','like-fade');
+  void btn.offsetWidth;
+  btn.classList.add(liked?'like-burst':'like-fade');
+  setTimeout(()=>btn.classList.remove('like-burst','like-fade'),450);
+  if(!liked) return;
+  for(let i=0;i<6;i++){
+    const p=document.createElement('span');
+    p.className='like-particle';
+    const ang=(Math.PI*2*i)/6 + Math.random()*.6;
+    const dist=14+Math.random()*10;
+    p.style.setProperty('--px', Math.cos(ang)*dist+'px');
+    p.style.setProperty('--py', Math.sin(ang)*dist+'px');
+    p.style.background = i%2 ? '#ff5a1f' : '#ffc107';
+    btn.appendChild(p);
+    setTimeout(()=>p.remove(),650);
   }
 }
 
@@ -3024,6 +3182,7 @@ async function loadMapForDate(iso){
     state.allConcerts = [...other, ...add].sort((a,b)=> a.date.localeCompare(b.date));
     state.concerts = state.allConcerts.filter(vertPass);
     state.datesWithEvents.add(iso);
+    state.dateCounts[iso]=(state.dateCounts[iso]||0)+1;
     applyFilter();
     refreshMapMarkers();
   }else{

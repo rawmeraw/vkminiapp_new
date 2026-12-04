@@ -771,7 +771,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         var time = ev.time ? '<span class="pl-map-balloon__cluster-time">' +
             escapeHtml(ev.time.slice(0, 5)) + '</span>' : '';
         var price = ev.price > 0 ? '<span class="pl-map-balloon__cluster-price">' +
-            ev.price + ' ₽</span>' : '';
+            ev.price + ' руб.</span>' : '';
 
         var metaInner = (time ? time : '') +
             ((time && price) ? '<span class="pl-map-balloon__cluster-dot" aria-hidden="true"> · </span>' : '') +
@@ -1003,7 +1003,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
             img = '<div class="pl-map-balloon__avatarwrap">' + imgInner + likeBtn + '</div>';
         }
 
-        var price = event.price > 0 ? '<p class="pl-map-balloon__price">' + event.price + ' ₽</p>' : '';
+        var price = event.price > 0 ? '<p class="pl-map-balloon__price">' + event.price + ' руб.</p>' : '';
         var free = event.price === 0 ? '<p class="pl-map-balloon__free">Вход бесплатный!</p>' : '';
         var placeText = event.place ? escapeHtml(event.place) : '';
         if (event.address) placeText += ' <span class="pl-map-balloon__address">(' + escapeHtml(event.address) + ')</span>';
@@ -1051,6 +1051,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         yandex: { cls: 'yandex', logo: 'yandex_afisha.svg', alt: 'Яндекс.Афиша' },
         afisha: { cls: 'afisha', logo: 'afisha.svg', alt: 'Афиша' },
         kassir: { cls: 'kassir', logo: 'kassir.svg', alt: 'KASSIR.RU' },
+        qtickets: { cls: 'qtickets', logo: 'qtickets.svg', alt: 'Qtickets' },
         ticketland: { cls: 'ticketland', logo: 'ticketland.svg', alt: 'Ticketland' },
         mts: { cls: 'mts', logo: 'mts.webp', alt: 'MTS Live' }
     };
@@ -1084,6 +1085,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         var erid = /erid=([^&\s]+)/.exec(u);
         if (target.indexOf('afisha.yandex.ru') !== -1 || (erid && /^\d/.test(erid[1]))) return 'yandex';
         if (target.indexOf('ticketland.ru') !== -1) return 'ticketland';
+        if (u.indexOf('qtickets') !== -1) return 'qtickets';
         if (target.indexOf('live.mts.ru') !== -1 || target.indexOf('mts.ru') !== -1 ||
             u.indexOf('cake.permlive.ru/go') !== -1 || u.indexOf('/go/') !== -1) return 'mts';
         return '';
@@ -1106,7 +1108,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         for (var i = 0; i < promos.length; i++) {
             var p = promos[i] || {};
             if (p.ad_marking) hasMarking = true;
-            var cond = 'при заказе от ' + (p.min_price || 0) + ' ₽' +
+            var cond = 'при заказе от ' + (p.min_price || 0) + ' руб.' +
                 (p.new_only ? ' · только для новых пользователей' : ' · для всех пользователей');
             items += '<div class="yandex-promo-item">' +
                 '<div class="yandex-promo-info"><span class="yandex-promo-discount">' +
@@ -1168,14 +1170,15 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         var brand = eventTicketBrand(event);
         var meta = TICKET_BRAND_META[brand] || null;
         var label = event.price === 0 ? 'Бесплатно'
-            : 'Купить билеты' + (event.price > 0 ? ' от ' + event.price + ' ₽' : '');
+            : 'Купить билеты' + (event.price > 0 ? ' от ' + event.price + ' руб.' : '');
         var inner = meta
             ? (meta.emoji
                 ? '<span class="kassir-emoji" aria-hidden="true">' + meta.emoji + '</span>'
                 : '<img src="' + TICKET_LOGO_BASE + meta.logo + '" alt="' + meta.alt + '" loading="lazy" decoding="async">')
             : '<i class="fas fa-ticket" aria-hidden="true"></i>';
-        return '<a class="pl-map-balloon__ticket' + (meta ? ' pl-map-balloon__ticket--' + meta.cls : '') +
-            '" href="' + escapeAttr(url) + '" target="_blank" rel="noopener">' + inner +
+        return '<a class="pl-map-balloon__ticket js-ticket-ping' + (meta ? ' pl-map-balloon__ticket--' + meta.cls : '') +
+            '" href="' + escapeAttr(url) + '" target="_blank" rel="noopener" data-concert-id="' +
+            escapeAttr(event.id) + '" data-ticket-source="vkapp">' + inner +
             '<span>' + escapeHtml(label) + '</span></a>';
     }
 
