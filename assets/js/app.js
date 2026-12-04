@@ -1458,6 +1458,14 @@ function normalizeApiConcert(c){
     cached_rating: String(c.cached_rating||c.rating||c.display_rating||'3.0'), display_rating: String(c.display_rating||c.rating||c.cached_rating||'3.0'),
     reviews_count: Number(c.reviews_count||0), reviews_avg: (c.reviews_avg==null?null:parseFloat(c.reviews_avg)),
     is_paid: !!c.is_paid, tickets:c.tickets||'', link:c.link||'',
+    // поля карточек слайдеров (/api/concerts/short=1): бренд кнопки,
+    // бейджи, лайки, офферы — как card_buy_chip/card_badges на сайте
+    is_sold_out: !!c.is_sold_out, is_cancelled: !!c.is_cancelled,
+    is_pushkin_card: !!c.is_pushkin_card,
+    likes_total: Number(c.likes_total||0),
+    ticket_brand: c.ticket_brand||'', ticket_url: c.ticket_url||'',
+    offer_brands: Array.isArray(c.offer_brands)? c.offer_brands : [],
+    platform_offers: Array.isArray(c.platform_offers)? c.platform_offers : [],
     old_price: c.old_price!=null? Number(c.old_price): null,
     new_price: c.new_price!=null? Number(c.new_price): null,
     drop_rub: c.drop_rub!=null? Number(c.drop_rub): null,
@@ -1488,6 +1496,11 @@ function normalizeApiConcertLight(c){
     ticket_vendor: c.ticket_vendor || '',
     cached_rating: String(c.cached_rating||c.rating||c.display_rating||'3.0'), display_rating: String(c.display_rating||c.rating||c.cached_rating||'3.0'),
     is_paid: !!c.is_paid, tickets:c.tickets||'', tags: c.tags||[], description:'',
+    is_sold_out: !!c.is_sold_out, is_cancelled: !!c.is_cancelled,
+    is_pushkin_card: !!c.is_pushkin_card,
+    likes_total: Number(c.likes_total||0),
+    ticket_brand: c.ticket_brand||'', ticket_url: c.ticket_url||'',
+    offer_brands: Array.isArray(c.offer_brands)? c.offer_brands : [],
     session_count: Number(c.session_count||0),
     session_places_count: Number(c.session_places_count||0),
     session_cross_place: !!c.session_cross_place
@@ -1860,8 +1873,7 @@ function cardHTML(c, opts={}){
   // стопка логотипов всех реф-офферов (2+)
   const offerChips = cardOfferChipsHTML(c);
   return `<a class="concert-card" href="${href}" data-slug="${esc(slug)}" data-id="${c.id}" style="--card-bg-color:${esc(bg)}">
-    <div class="card-img-wrapper">${img}${rank}${ratingBadge}${badges}${heart}${offerChips}</div>
-    ${buyChip}
+    <div class="card-img-wrapper">${img}${rank}${ratingBadge}${badges}${heart}${offerChips}${buyChip}</div>
     <div class="card-info">
       <h3 class="card-title">${esc(c.title)}</h3>
       <div class="card-meta">${esc(dateText)} › ${venue}${sessionMetaText(c)}${priceTag? ' · '+priceTag:''}</div>
@@ -2441,6 +2453,18 @@ async function fetchDetail(slug){
   const j = await fetchJSON(url);
   if(j && j.slug){
     const c = normalizeApiConcert(j);
+    // «Где купить билет»: свежие офферы с /api/concert/<slug>/offers/
+    // (та же platform_ticket_offers, что плашка на сайте). Фоном —
+    // не блокируем рендер деталки, блок появится при следующем рендере.
+    fetchJSON(`${API_BASE}/api/concert/${encodeURIComponent(slug)}/offers/?${cityQuery()}`)
+      .then(function(oj){
+        if(oj && Array.isArray(oj.offers)){
+          c.platform_offers = oj.offers;
+          if(oj.is_sold_out!==undefined) c.is_sold_out = !!oj.is_sold_out;
+          if(oj.is_cancelled!==undefined) c.is_cancelled = !!oj.is_cancelled;
+          if(state.detailCache[slug]===c && state.detailSlug===slug) renderDetail(c, true);
+        }
+      }).catch(function(){});
     c._full = true;
     if(j.is_liked) state.likedIds[c.id]=true;
     state.detailCache[slug]=c;
@@ -2582,6 +2606,31 @@ function yandexPromosHTML(c){
     + (!hasMarking && c.yandex_promo_ad_marking ? `<p class="vk-promo-ad">${esc(c.yandex_promo_ad_marking)}</p>` : '')
     + `</div>`;
 }
+// «Где купить билет» — зеркало po-table из price_history_chart.html:
+// логотип + площадка + «от N руб.» + брендовая кнопка «Выбрать билеты».
+function platformOffersHTML(c){
+  const offers = (c.platform_offers||[]).filter(o=>o && o.url);
+  if(!offers.length) return '';
+  const equal = offers.length>1 && new Set(offers.map(o=>o.price)).size<=1;
+  const note = offers.length>1
+    ? (equal ? 'Цены на всех билетных площадках одинаковые — приобретайте на любой.'
+             : `Сравнили на ${offers.length} билетных площадках:`)
+    : '';
+  const rows = offers.map(o=>{
+    const brand = o.brand || 'default';
+    const price = (o.price!=null && o.price!=='') ? `от ${Number(o.price).toLocaleString('ru-RU')} <small>руб.</small>` : '';
+    return `<div class="vk-po-row" data-brand="${esc(brand)}">`
+      + `<span class="vk-po-logo">${cardBrandLogo(brand,'')}</span>`
+      + `<a class="vk-po-name" href="${esc(o.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(o.platform||o.name||'Билеты')}</a>`
+      + (price? `<span class="vk-po-price">${price}</span>`:'')
+      + `<a class="vk-po-buy" href="${esc(o.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Выбрать билеты <i class="fas fa-arrow-right"></i></a>`
+      + (o.adv? `<span class="vk-po-adv">${esc(o.adv)}</span>`:'')
+      + `</div>`;
+  }).join('');
+  return `<div class="vk-po-box"><h3>Где купить билет${offers.length>1?' ('+offers.length+')':''}</h3>`
+    + (note? `<p class="vk-po-note">${esc(note)}</p>`:'')
+    + `<div class="vk-po-table">${rows}</div></div>`;
+}
 window.copyVkPromo = function(btn){
   // Копирование промокода: надпись «Скопировано!» держится, пока не нажмут другую кнопку.
   // window.* — обязательно: app.js грузится как type="module", иначе inline-onclick не видит функцию.
@@ -2643,7 +2692,7 @@ function renderDetail(c, isFull){
   const heroImg = imgUrl ? `<img class="detail__img" src="${esc(imgUrl)}" alt="${esc(c.title)}">` : `<div class="detail__img detail__img--placeholder"></div>`;
   const badge = ratingVal ? `<div class="detail__rating-badge ${ratingNum>=5?'featured':''}"><i class="fa-solid fa-star"></i> ${esc(ratingVal)}</div>` : '';
   const heart = state.hasAccount
-    ? `<button class="detail__like${state.likedIds[c.id]?' liked':''}" data-id="${c.id}" aria-label="Лайк"><i class="fa-solid fa-heart"></i></button>` : '';
+    ? `<button class="detail__like${state.likedIds[c.id]?' liked':''}" data-id="${c.id}" aria-label="Лайк"><i class="fa-solid fa-fire"></i></button>` : '';
   const tags = (c.tags||[]).map((t,i)=>`<span class="detail-tag" data-type="${esc((t.type||'other').toLowerCase())}" data-index="${i%4}">${esc(t.name)}</span>`).join('');
   const coords = c.place?.coordinates || '';
   const routeHref = coords ? `https://yandex.ru/maps/?rtext=~${esc(coords)}` : '';
@@ -2691,6 +2740,7 @@ function renderDetail(c, isFull){
       </div>
     </div>
     ${yandexPromosHTML(c)}
+    ${platformOffersHTML(c)}
     ${bandsHTML}
     <div class="detail__actions">
       ${routeHref? `<a class="pl-btn detail-route--yandex" href="${routeHref}" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> Маршрут</a>`:''}
@@ -3610,10 +3660,12 @@ function wire(){
   // (нет pl_city) и только раз за сессию; диплинк на деталку не перебиваем
   try{
     const stored = localStorage.getItem(CITY_LS_KEY);
-    const tried = sessionStorage.getItem(CITY_GEO_TRIED_KEY);
+    // tried — в localStorage (не sessionStorage): гео-промпт показываем
+    // один раз вообще, а не при каждом запуске, пока город не выбран.
+    const tried = localStorage.getItem(CITY_GEO_TRIED_KEY);
     const hasDeepLink = /^#\/event\//.test(location.hash||'');
     if(!stored && !tried && !hasDeepLink){
-      sessionStorage.setItem(CITY_GEO_TRIED_KEY, '1');
+      localStorage.setItem(CITY_GEO_TRIED_KEY, '1');
       detectGeoCity().then(function(slug){
         if(slug && slug!==state.city && !state.detailSlug) switchCity(slug);
       });

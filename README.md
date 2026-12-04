@@ -28,7 +28,7 @@
   - Карта России на Яндекс.Картах v3 с пинами «Название (N)», клик — переход в город
   - Данные — `/api/cities/` (счётчики, координаты, sort_order), фолбэк-таблица при офлайне
 - **VK Bridge** (`@vkontakte/vk-bridge`) — `VKWebAppInit`, обработка `vk_*` launch params, `VKWebAppSetViewSettings`
-- Стиль 1-в-1: `#e14425`, `Jost`, скругления `20px`, карточки, бейджи, `--card-bg-color`
+- Стиль 1-в-1: `#e14425`, Roboto Slab + Cakra, скругления `20px`, карточки, бейджи, `--card-bg-color`
 
 ## Структура
 
