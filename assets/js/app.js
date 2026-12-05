@@ -1809,12 +1809,7 @@ function cardHTML(c, opts={}){
   const ratingVal = c.display_rating||c.cached_rating||'';
   const ratingNum = parseFloat(c.cached_rating||0);
   let ratingBadge='';
-  let ratingInfo='';
-  if(isTop10){
-    ratingInfo = ratingVal ? `<div class="card-rating"><i class="fa-solid fa-star"></i> ${esc(ratingVal)}</div>` : '';
-  } else {
-    if(ratingVal && ratingNum>=4) ratingBadge = `<div class="card-rating-badge ${ratingNum>=5?'featured':''}"><i class="fa-solid fa-star"></i> ${esc(ratingVal)}</div>`;
-  }
+  if(ratingVal && ratingNum>=4) ratingBadge = `<div class="card-rating-badge ${ratingNum>=5?'featured':''}"><i class="fa-solid fa-star"></i> ${esc(ratingVal)}</div>`;
   let priceTag = c.price===0? 'бесплатно' : c.price? `${c.price}руб.`: '';
   // «Цена снизилась»: зачёркнутая старая цена + новая (как на сайте).
   if(isPriceDrop && c.old_price && c.price){
@@ -1859,7 +1854,6 @@ function cardHTML(c, opts={}){
     <div class="card-info">
       <h3 class="card-title">${esc(c.title)}</h3>
       <div class="card-meta">${esc(dateText)} › ${venue}${sessionMetaText(c)}${priceTag? ' · '+priceTag:''}</div>
-      ${ratingInfo}
       <div class="card-footer"><div class="card-tags">${tagHtml}</div></div>
     </div>
   </a>`;
@@ -1913,6 +1907,12 @@ function cardOfferChipsHTML(c){
   const brands = Array.isArray(c.offer_brands) ? c.offer_brands : [];
   if(brands.length<2) return '';
   return `<span class="card-offer-chips" aria-hidden="true">${brands.map(b=>`<span class="card-offer-chip card-offer-chip--${esc(b)}">${cardBrandLogo(b,'')}</span>`).join('')}</span>`;
+}
+// Те же чипы офферов инлайн — для строк таймлайна (не absolute, как на карточке).
+function tlOfferChipsHTML(c){
+  const brands = Array.isArray(c.offer_brands) ? c.offer_brands : [];
+  if(brands.length<2) return '';
+  return `<span class="schedule-offers" title="Билеты на нескольких площадках">${brands.map(b=>`<span class="schedule-offer schedule-offer--${esc(b)}">${cardBrandLogo(b,'')}</span>`).join('')}</span>`;
 }
 
 function renderSliders(){
@@ -2051,7 +2051,12 @@ function renderSlider(slider, row, list, total, type, title){
   const isTop10 = type==='top10';
   const hasMore = !isTop10 && total>10;
   const visible = list.slice(0,10);
-  row.innerHTML = visible.map((c,i)=> cardHTML(c, isTop10?{rank:i+1,mode:type}:{mode:type})).join('') || '<p style="padding:12px;color:#999">Нет событий</p>';
+  const html = visible.map((c,i)=> cardHTML(c, isTop10?{rank:i+1,mode:type}:{mode:type})).join('') || '<p style="padding:12px;color:#999">Нет событий</p>';
+  // renderSliders дёргается на каждое обновление данных — без этого
+  // сравнения innerHTML пересоздавал все <img> и карточки «стробили».
+  if(row._plHtml===html) return;
+  row._plHtml = html;
+  row.innerHTML = html;
   // первые карточки — без lazy: мобильный ~2, десктоп ~5 (быстрый first paint)
   try{
     const eagerN = window.innerWidth>=768 ? 5 : 2;
@@ -2217,7 +2222,7 @@ function renderTimeline(){
         : '';
       row.innerHTML=`<span class="schedule-time">${esc(c.time||'')}</span>
         <a class="schedule-title" href="#/event/${esc(slug)}/" data-slug="${esc(slug)}">${esc(c.title)} ${chipHtml} ${parseFloat(c.cached_rating)>=4 && !isPastDay? `<span style="background:#ffc107;border-radius:999px;padding:2px 6px;font-size:10px"><i class="fa-solid fa-star"></i> ${esc(c.display_rating)}</span>`:''}</a>
-        <span class="schedule-details">${esc(c.place_name||c.place?.name||'')} ${c.tags?.length? '› '+esc(c.tags[0].name):''} ${c.price===0?'› бесплатно': c.price? `› ${c.price}руб.`:''}${sessionMetaText(c)}</span>`;
+        <span class="schedule-details">${esc(c.place_name||c.place?.name||'')} ${c.tags?.length? '› '+esc(c.tags[0].name):''} ${c.price===0?'› бесплатно': c.price? `› ${c.price}руб.`:''}${sessionMetaText(c)}${tlOfferChipsHTML(c)}</span>`;
       events.appendChild(row);
     });
     dayEl.appendChild(events);
