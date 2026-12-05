@@ -2547,8 +2547,8 @@ function ticketBtnHTML(tickets, price, vendor, cid){
   else html = `<a class="detail-ticket" href="${esc(tickets)}" target="_blank" rel="noopener"><i class="fas fa-ticket"></i><span>Купить билет${esc(priceSuffix)}</span></a>`;
   // Атрибуты для глобального пинга кликов (см. слушатель ниже).
   if(cid){
-    html = html.replace('class="detail-ticket',
-      'class="detail-ticket js-ticket-ping" data-concert-id="' + esc(String(cid)) +
+    html = html.replace(/class="detail-ticket([^"]*)"/,
+      'class="detail-ticket$1 js-ticket-ping" data-concert-id="' + esc(String(cid)) +
       '" data-ticket-source="' + TICKET_CLICK_SOURCE + '"');
   }
   return html;
