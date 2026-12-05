@@ -1800,24 +1800,6 @@ function sessionMetaText(c){
   return ' · ' + sess;
 }
 
-// Чипы промокодов Яндекс Афиши на карточках слайдеров: показываем только
-// концертам из promoPool (яндекс-билеты от 1000 руб.). Тап — копирование кода
-// (preventDefault, чтобы не сработал переход на деталку).
-function promoChipsHTML(c){
-  if(!c || !c.slug) return '';
-  if(!(state.promoSlugSet && state.promoSlugSet.has(c.slug))) return '';
-  const promos = state.yandexPromos || [];
-  if(!promos.length) return '';
-  const chips = promos.slice(0,4).map(p=>{
-    const code = p.code || '';
-    if(!code) return '';
-    const tip = [p.discount_text, 'при заказе от '+(p.min_price||0)+' руб.',
-      p.new_only ? 'только для новых' : 'для всех'].filter(Boolean).join(' · ');
-    return `<button type="button" class="card-promo-chip vk-promo-code" data-code="${esc(code)}" title="${esc(tip)} — нажмите, чтобы скопировать" onclick="event.preventDefault();copyVkPromo(this)"><span class="vk-promo-code-text">${esc(code)}</span></button>`;
-  }).join('');
-  return chips ? `<div class="card-promos">${chips}</div>` : '';
-}
-
 function cardHTML(c, opts={}){
   const isTop10 = !!opts.rank;
   const isUpcoming = opts.mode==='upcoming';
@@ -1878,7 +1860,6 @@ function cardHTML(c, opts={}){
       <h3 class="card-title">${esc(c.title)}</h3>
       <div class="card-meta">${esc(dateText)} › ${venue}${sessionMetaText(c)}${priceTag? ' · '+priceTag:''}</div>
       ${ratingInfo}
-      ${promoChipsHTML(c)}
       <div class="card-footer"><div class="card-tags">${tagHtml}</div></div>
     </div>
   </a>`;
@@ -1916,6 +1897,10 @@ function cardBuyChipHTML(c){
   else label='Купить билет';
   if(c.old_price && c.price && c.old_price!==c.price)
     label = `<s class="card-buy-chip-old">${esc(String(c.old_price))} руб.</s> ${esc(String(c.price))} руб.`;
+  // Яндекс: промокоды только на деталке — чип ведёт на неё (клик по карточке),
+  // как hero-chip и card-buy-chip на сайте. Остальные бренды — наружу.
+  if(brand==='yandex')
+    return `<span class="card-buy-chip card-buy-chip--yandex">${cardBrandLogo(brand,'card-buy-chip-logo')}${label}</span>`;
   // span, не <a>: карточка сама — <a>, вложенный якорь невалиден.
   // preventDefault гасит переход карточки в деталку, window.open — билет.
   const jsUrl = String(url).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
