@@ -2601,7 +2601,7 @@ function yandexPromosHTML(c){
   }).join('');
   const hasMarking = promos.some(p=>p.ad_marking);
   return `<div class="vk-promo-box"><h3>Скидки на билеты</h3>`
-    + `<p class="vk-promo-sub">Вводить промокод нужно в мобильном приложении Яндекс.Афиша.</p>`
+    + `<p class="vk-promo-sub">Промокоды Яндекс.Афиши — вводить в мобильном приложении Яндекс.Афиша.</p>`
     + items
     + (!hasMarking && c.yandex_promo_ad_marking ? `<p class="vk-promo-ad">${esc(c.yandex_promo_ad_marking)}</p>` : '')
     + `</div>`;

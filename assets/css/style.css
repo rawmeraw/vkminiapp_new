@@ -221,10 +221,11 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .horizontal-slider-arrow.hidden{opacity:0;pointer-events:none}
 @media(max-width:768px){.horizontal-slider-arrow{display:none}}
 
-/* Card — размеры 1-в-1 с сайтом (horizontal-slider.css): 200×320, фото 200px */
-.concert-card{position:relative;flex:0 0 200px;width:200px;height:320px;border-radius:var(--card-radius);overflow:hidden;background:var(--card-bg-color,#f0f0f0);display:flex;flex-direction:column;text-decoration:none;color:var(--dark)}
-.card-img-wrapper{position:relative;width:100%;height:200px;flex:0 0 200px;overflow:hidden;background:linear-gradient(135deg,#e8e8e8,#f5f5f5)}
-.card-img{width:100%;height:100%;object-fit:cover;display:block}
+/* Card — «полная картинка»: фото на весь рост карточки, инфо —
+   тёмный градиент снизу с белым текстом, как horizontal-slider.css. */
+.concert-card{position:relative;flex:0 0 200px;width:200px;height:320px;border-radius:var(--card-radius);overflow:hidden;background:var(--card-bg-color,#f0f0f0);display:block;text-decoration:none;color:var(--dark)}
+.card-img-wrapper{position:absolute;inset:0;width:100%;height:100%;border-radius:var(--card-radius);overflow:hidden;background:linear-gradient(135deg,#e8e8e8,#f5f5f5)}
+.card-img{width:100%;height:100%;object-fit:cover;object-position:center 12%;display:block}
 .card-img-placeholder{width:100%;height:100%;background:linear-gradient(135deg,#e8e8e8,#f5f5f5)}
 .card-like{position:absolute;top:10px;right:10px;min-width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;gap:3px;padding:0 8px;cursor:pointer;z-index:6;overflow:visible}
 .card-like i{color:#ccc;font-size:14px;transition:transform .2s ease,color .2s ease}
@@ -238,11 +239,12 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 @keyframes cardParticleBurst{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--px,0px)),calc(-50% + var(--py,0px))) scale(0)}}
 .card-badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.8);color:#fff;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:600}
 .card-badge.new-badge{background:var(--red)}
-/* Бейджи — зеркало site card_badges: распродано сверху, Пушкин/сеансы снизу */
+/* Бейджи — зеркало site card_badges в слайдере: sold-out слева сверху,
+   Пушкинская карта под бейджем рейтинга (top:52px, left:12px). */
 .card-badge.sold-out-badge{background:#5c5c66}
-.card-badge.pushkin-badge{top:auto;bottom:10px;left:auto;right:10px;background:#fff;color:#b00020}
+.card-badge.pushkin-badge{top:52px;bottom:auto;left:12px;right:auto;background:#fff;color:#b00020}
 /* Чип покупки на карточке — зеркало site card-buy-chip (градиенты брендов) */
-.card-buy-chip{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:6;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;background:linear-gradient(135deg,var(--red,#e14425) 0%,#ff6b4a 100%);color:#fff !important;font-weight:700;font-size:11px;line-height:1;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 15px rgba(225,68,37,.4),0 0 22px rgba(225,68,37,.4),inset 0 1px 0 rgba(255,255,255,.2);cursor:pointer;text-decoration:none;transition:transform .3s ease,box-shadow .3s ease}
+.card-buy-chip{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:6;display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:12px;background:linear-gradient(135deg,var(--red,#e14425) 0%,#ff6b4a 100%);color:#fff !important;font-weight:700;font-size:12px;line-height:1;letter-spacing:.01em;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 15px rgba(225,68,37,.4),0 0 22px rgba(225,68,37,.4),inset 0 1px 0 rgba(255,255,255,.2);cursor:pointer;text-decoration:none;transition:transform .3s ease,box-shadow .3s ease}
 .card-buy-chip:hover{transform:translateX(-50%) translateY(-2px) scale(1.05);color:#fff !important}
 .card-buy-chip:active{transform:translateX(-50%) translateY(0) scale(1)}
 .card-buy-chip-logo{width:14px;height:14px;object-fit:contain;flex-shrink:0;display:block}
@@ -276,37 +278,42 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .card-rating-badge.featured i{color:#222}
 .card-rank{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.8);color:#fff;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 .top-10 .card-rank{display:flex}
-.card-info{padding:10px 12px;display:flex;flex-direction:column;gap:4px;flex:1;background:var(--card-bg-color,#f0f0f0)}
-.card-title{font-weight:600;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
-.card-meta{font-size:11px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card-rating{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;background:rgba(255,255,255,.75);padding:4px 8px;border-radius:999px;align-self:flex-start;margin-top:4px}
+/* Инфо поверх фото — градиент снизу, белый центрированный текст.
+   pointer-events:none: клик проходит на карточку; промо-чипы
+   возвращают себе клики отдельным правилом ниже. */
+.card-info{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;padding:44px 12px 22px;display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.7) 45%,rgba(0,0,0,.96) 100%);color:#fff;text-align:center;z-index:2;pointer-events:none}
+.concert-card:has(.card-buy-chip) .card-info{padding:48px 14px 68px}
+.card-info .card-promos{pointer-events:auto}
+.card-title{font-family:'Cakra','Roboto Slab',Georgia,serif;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5);font-weight:400;font-size:15px;line-height:1.35;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:0}
+.card-meta{font-size:11px;color:rgba(255,255,255,.88);text-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.card-rating{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.18);padding:4px 8px;border-radius:999px;align-self:center;margin-top:4px}
 .card-rating i{color:#ffc107;font-size:10px}
-.top-10 .card-rating{border-radius:8px;background:rgba(255,255,255,.9);padding:3px 8px}
-.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
-.card-tags{display:flex;gap:6px}
+.top-10 .card-rating{border-radius:8px;background:rgba(0,0,0,.45);padding:3px 8px}
+.card-footer{display:flex;align-items:center;justify-content:center;margin-top:auto}
+.card-tags{display:flex;gap:6px;justify-content:center}
+.tag{font-size:10px;font-weight:500;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.14);padding:3px 7px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+.tag-count{color:rgba(255,255,255,.65);font-weight:400}
 /* Чипы промокодов Яндекс Афиши на карточках (тап = копирование кода).
    Специфичность .card-promos .card-promo-chip выше, чем у .vk-promo-code
    в блоке деталки — чипы не наследуют большие стили промо-кнопки. */
-.card-promos{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.card-promos{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;justify-content:center}
 .card-promos .card-promo-chip{font-family:monospace;font-size:10px;font-weight:700;letter-spacing:.03em;color:#7a4a00;background:#fff3d6;border:1px dashed #d9a441;border-radius:999px;padding:2px 8px;cursor:pointer;line-height:1.5;gap:0}
 .card-promos .card-promo-chip:hover{background:#ffe9b8}
 .card-promos .card-promo-chip.copied{background:#d7f5d7;border-color:#4caf50;color:#1b5e20}
 .card-promos .card-promo-chip .vk-promo-code-text{font-size:10px}
 /* «Цена снизилась»: зачёркнутая старая цена */
-.card-price-drop s{color:#999;font-weight:400}
-.card-price-drop{color:#c62828;font-weight:700;white-space:nowrap}
-.tag{font-size:10px;font-weight:500;background:rgba(255,255,255,.6);padding:3px 7px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
-.tag-count{opacity:.6;font-weight:400}
+.card-price-drop s{color:rgba(255,255,255,.6);font-weight:400}
+.card-price-drop{color:#ff8a80;font-weight:700;white-space:nowrap}
 .see-all-card{justify-content:center;align-items:center}
 .see-all-wrapper{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 .see-all-content{text-align:center;color:#fff}
 .see-all-icon{font-size:22px;margin-bottom:6px}
 .see-all-text{font-weight:700;font-size:13px}
 .see-all-count{font-size:11px;opacity:.9}
-/* hover: tags/rating not red, Смотреть все not black */
+/* hover: инфо-слой тёмный — текст остаётся белым, красным не красим */
 .concert-card:hover .tag,.concert-card:hover .card-rating,.concert-card:hover .card-rating-badge,.concert-card:hover .card-rating-badge i{color:inherit}
 .concert-card:hover .card-rating i{color:#ffc107}
-.concert-card:hover .tag{color:#333}
+.concert-card:hover .tag{color:#fff}
 .concert-card:hover .card-rating-badge{color:#222}
 .concert-card:hover .card-rating-badge i{color:#ffc107}
 .concert-card:hover .card-rating-badge.featured i{color:#222}
