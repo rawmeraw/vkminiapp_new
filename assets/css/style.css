@@ -68,7 +68,9 @@ body{overflow-x:clip;max-width:100vw}
 .pl-logo__text{font-size:18px;letter-spacing:.2px}
 .pl-header__search{flex:1;max-width:520px;display:flex;align-items:center;gap:8px;background:#f5f5f5;border-radius:999px;padding:8px 14px}
 .pl-header__search i{color:var(--muted);font-size:14px}
-.pl-header__search input{flex:1;border:0;background:transparent;outline:0;font-size:14px;min-width:0}
+.pl-header__search input{flex:1;border:0;background:transparent;outline:0;font-size:14px;min-width:0;font-family:'Roboto Slab',Georgia,serif}
+/* Плейсхолдеры и поля — тот же Roboto Slab, что и весь текст */
+input,textarea,select{font-family:'Roboto Slab',Georgia,serif}
 /* свой крестик очистки — нативный прячем везде, чтобы не было двух */
 #search-input::-webkit-search-cancel-button,#search-input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 #search-input::-ms-clear{display:none;width:0;height:0}
@@ -216,6 +218,13 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .section-count-badge{display:inline-flex;align-items:center;padding:3px 8px;background:rgba(225,68,37,.1);color:var(--red);border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
 .top-10 .section-count-badge{display:none!important}
 .horizontal-slider-row{display:flex;gap:12px;overflow-x:auto;overflow-y:visible;padding:8px 2px 10px;scroll-behavior:smooth;scrollbar-width:none;width:100%;max-width:100%;box-sizing:border-box;-webkit-overflow-scrolling:touch}
+/* Мобильный свайп-снап — как на сайте (horizontal-slider.css):
+   отпустил палец — встаёт на ближайшую карточку. На десктопе
+   snap не включаем — колёсико/драг должны быть свободными. */
+@media (max-width:768px){
+  .horizontal-slider-row{scroll-snap-type:x mandatory}
+  .horizontal-slider-row>*{scroll-snap-align:start}
+}
 .horizontal-slider-row::-webkit-scrollbar{display:none}
 .horizontal-slider-arrow{position:absolute;top:54%;transform:translateY(-50%);width:36px;height:36px;background:#fff;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
 .horizontal-slider-arrow.left{left:4px}
@@ -231,8 +240,16 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .card-img-placeholder{width:100%;height:100%;background:linear-gradient(135deg,#e8e8e8,#f5f5f5)}
 .card-like{position:absolute;top:12px;right:12px;min-width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;gap:3px;padding:0 8px;cursor:pointer;z-index:6;overflow:visible}
 .card-like i{color:#ccc;font-size:14px;transition:transform .2s ease,color .2s ease}
-.card-like.liked i{color:#ff5a1f}
-.card-like-count{font-size:10px;font-weight:700;color:#ff5a1f;line-height:1}
+.card-like.liked i{color:#ff6a1f}
+.card-like-count{font-family:'Cakra','Roboto Slab',Georgia,serif;font-size:11px;font-weight:700;color:#ff5a1f;line-height:1}
+/* «Горение» лайка — как site micro-animations: мерцание + свечение
+   на тёмном фоне карточки. Действует на все три вида кнопки
+   (.card-like на карточках/шите, .detail__like на деталке). */
+@keyframes fireBurn{0%,100%{transform:scale(1) rotate(-2deg);opacity:1}30%{transform:scale(1.12) rotate(2.5deg);opacity:.92}60%{transform:scale(.96) rotate(-1deg);opacity:1}}
+.card-like.liked i,.detail__like.liked i,.sheet-like.liked i{
+  animation:fireBurn 1.6s ease-in-out infinite;
+  filter:drop-shadow(0 0 5px rgba(255,122,60,.9)) drop-shadow(0 0 12px rgba(255,90,30,.55));
+}
 .card-like.like-burst i{animation:cardHeartBurst .4s ease-out}
 .card-like.like-fade i{animation:cardHeartFade .3s ease-out}
 @keyframes cardHeartBurst{0%{transform:scale(1)}30%{transform:scale(1.5)}60%{transform:scale(.9)}100%{transform:scale(1)}}
@@ -542,9 +559,9 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .detail__performer-info{display:flex;flex-direction:column;min-width:0}
 .detail__performer-name{font-weight:600;font-size:13.5px;line-height:1.25;color:#222}
 .detail__performer-style{font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.detail__like{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.detail__like{position:absolute;top:12px;right:12px;min-width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;cursor:pointer;border:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .detail__like i{color:#ccc;font-size:17px}
-.detail__like.liked i{color:var(--red)}
+.detail__like.liked i{color:#ff6a1f}
 .detail__rating-badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.95);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .detail__rating-badge i{color:#ffc107}
 .detail__rating-badge.featured{background:#ffc107}
@@ -553,16 +570,19 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .detail__actions .pl-btn{flex:1;min-width:140px;justify-content:center}
 .detail__desc{font-family:'Roboto Slab',Georgia,serif;font-size:15px;line-height:1.65;color:#333;margin-top:16px;word-break:break-word}
 .detail__desc a{color:var(--red);text-decoration:none}
-.vk-promo-box{background:#fc0;border-radius:14px;padding:12px 14px;margin-top:16px;text-align:left}
-.vk-promo-box h3{font-size:16px;margin:0 0 4px}
-.vk-promo-sub{margin:0 0 10px;color:#222;font-size:13px}
-.vk-promo-item{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.vk-promo-discount{font-weight:700;color:#222}
-.vk-promo-cond{color:#666;font-size:13px}
-.vk-promo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
-.vk-promo-code{display:inline-flex;align-items:center;gap:8px;font-family:monospace;font-size:15px;font-weight:700;letter-spacing:.05em;color:#222;background:#f5f5f5;border:1px dashed #999;border-radius:8px;padding:6px 12px;cursor:pointer}
-.vk-promo-go{font-size:13px;font-weight:600;color:var(--red);text-decoration:none;white-space:nowrap}
-.vk-promo-go:hover{text-decoration:underline}
+/* Промокоды внутри «Где купить билет» — зеркало .po-promos сайта:
+   обычные строки с разделителями, без цветной подложки. */
+.vk-po-promos{margin:.45rem 0 .2rem}
+.vk-po-promo{display:flex;align-items:center;justify-content:space-between;gap:.55rem;padding:.45rem .6rem;font-size:.8rem;flex-wrap:wrap}
+.vk-po-promo--sep{border-top:1px dashed #ddd}
+.vk-po-promo-info{display:flex;flex-direction:column;gap:.1rem;min-width:0;flex:1 1 auto}
+.vk-po-promo-discount{font-weight:700;color:#222}
+.vk-po-promo-cond{font-size:.7rem;color:#999}
+.vk-po-promo-actions{display:flex;align-items:center;justify-content:flex-end;gap:.55rem;flex-shrink:0}
+.vk-po-promo-go{font-size:.74rem;font-weight:600;color:var(--red);text-decoration:none;white-space:nowrap}
+.vk-po-promo-go:hover{text-decoration:underline}
+.vk-promo-code{display:inline-flex;align-items:center;gap:8px;font-family:'Roboto Slab',Georgia,serif;font-size:.78rem;font-weight:700;letter-spacing:.03em;color:#333;background:#fff;border:1px dashed #bbb;border-radius:6px;padding:.15rem .5rem;cursor:pointer;white-space:nowrap}
+.vk-promo-code.copied{color:#fff;background:#3a3a3a;border-color:#3a3a3a;border-style:solid}
 .vk-promo-ad{margin:8px 0 0;color:#999;font-size:9px;white-space:normal}
 .vk-pushkin-box{background:#f5f5f5;border-left:4px solid #b00020;border-radius:14px;padding:12px 14px;margin-top:16px;text-align:left}
 .vk-pushkin-box h3{font-size:16px;margin:0 0 4px}

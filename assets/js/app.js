@@ -759,10 +759,10 @@ function updateCityUI(){
   const c = cityBySlug(state.city);
   if(els.cityDropdown) els.cityDropdown.setAttribute('data-current', state.city);
   if(els.cityLabel && c) els.cityLabel.textContent = c.name;
-  // Заголовок хедера как на сайте: «Карта событий Перми/Москвы/...»
+  // Заголовок хедера — афиша текущей вертикали + город, как page_title сайта
   try{
     const titleEl = document.getElementById('header-city-title');
-    if(titleEl && c) titleEl.textContent = 'Карта событий ' + (c.genitive || c.name);
+    if(titleEl) titleEl.textContent = afishaHeaderTitle();
   }catch(e){}
   if(els.cityMenu){
     els.cityMenu.querySelectorAll('[data-city-slug]').forEach(function(a){
@@ -1948,6 +1948,16 @@ function renderSliders(){
     if(els.sliderPremiere) els.sliderPremiere.style.display='none';
     els.dateTitleText.textContent=title;
     renderSlider(els.sliderDate, els.dateRow, list, total, 'date', title);
+    // «Смотреть все» для поиска не ведёт на таймлайн — полного
+    // поискового списка там нет, убираем see-all карточку и бейдж.
+    const isSearch = !!state.query.trim();
+    if(isSearch){
+      const sa = els.dateRow.querySelector('.see-all-card'); if(sa) sa.remove();
+      if(els.dateBadge) els.dateBadge.style.display='none';
+      if(els.dateTitleLink) els.dateTitleLink.style.display='none';
+    } else {
+      if(els.dateTitleLink) els.dateTitleLink.style.display='';
+    }
     els.dateTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('date')};
     els.dateBadge.onclick=(e)=>{e.preventDefault(); openTimeline('date')};
     els.timelineWrap.style.display='none';
@@ -2266,7 +2276,9 @@ function applyFilter(){
   let list=[];
   if(q){
     list = state.concerts.filter(c=> (c.title+c.place_name+(c.tags?.map(t=>t.name).join(' ')||'')).toLowerCase().includes(q));
-    state.timelineMode='search';
+    // Поиск живёт на главной в слайдере дат (как фильтр по дате),
+    // а не уводит в таймлайн.
+    state.timelineMode=null;
   } else if(state.timelineMode==='top10'){
     list = [...state.top10Pool].slice(0,80);
   } else if(state.timelineMode==='foryou'){
@@ -2340,8 +2352,9 @@ function pingMiniView(concertId){
 }
 function openSheet(c){
   const slug=c.slug||extractSlug(c.url||'');
+  const sheetLikes = Number(c.likes_total||0);
   const sheetHeart = state.hasAccount
-    ? `<button class="card-like sheet-like${state.likedIds[c.id]?' liked':''}" data-id="${c.id}" aria-label="Лайк" style="position:static;width:40px;height:40px;flex:none"><i class="fa-solid fa-heart" style="font-size:18px"></i></button>`
+    ? `<button class="card-like sheet-like${state.likedIds[c.id]?' liked':''}" data-id="${c.id}" aria-label="Лайк" style="position:static;flex:none"><i class="fa-solid fa-fire" style="font-size:18px"></i>${sheetLikes?`<span class="card-like-count">${sheetLikes}</span>`:''}</button>`
     : '';
   els.sheetContent.innerHTML=`
     ${c.main_image? `<img class="sheet__img" src="${esc(c.main_image)}" alt="">`:''}
@@ -2576,31 +2589,39 @@ function yandexPromosHTML(c){
   // Блок промокодов Яндекс Афиши (зеркало homepage/blocks/yandex_promocodes.html).
   const promos = c.yandex_promocodes || [];
   if(!promos.length) return '';
-  const items = promos.map(p=>{
+  const items = promos.map((p,i)=>{
     const cond = `при заказе от ${p.min_price} руб.${p.new_only ? ' · только для новых пользователей' : ' · для всех пользователей'}`;
-    return `<div class="vk-promo-item">`
-      + `<div class="vk-promo-info"><span class="vk-promo-discount">${esc(p.discount_text||'')}</span> `
-      + `<span class="vk-promo-cond">${esc(cond)}</span></div>`
-      + `<div class="vk-promo-actions">`
+    return `<div class="vk-po-promo${i?' vk-po-promo--sep':''}">`
+      + `<div class="vk-po-promo-info"><span class="vk-po-promo-discount">${esc(p.discount_text||'')}</span> `
+      + `<span class="vk-po-promo-cond">${esc(cond)}</span></div>`
+      + `<div class="vk-po-promo-actions">`
       + `<button type="button" class="vk-promo-code" data-code="${esc(p.code||'')}" onclick="copyVkPromo(this)">`
       + `<span class="vk-promo-code-text">${esc(p.code||'')}</span> <i class="fa-solid fa-copy"></i></button>`
-      + (p.referral_link ? `<a class="vk-promo-go" href="${esc(p.referral_link)}" target="_blank" rel="nofollow noopener" title="Применить промокод">Использовать <i class="fas fa-arrow-right"></i></a>` : '')
+      + (p.referral_link ? `<a class="vk-po-promo-go" href="${esc(p.referral_link)}" target="_blank" rel="nofollow noopener" title="Применить промокод">Использовать промокод <i class="fas fa-arrow-right"></i></a>` : '')
       + `</div>`
-      + (p.ad_marking ? `<p class="vk-promo-ad">${esc(p.ad_marking)}</p>` : '')
+      + (p.ad_marking ? `<p class="vk-po-adv" style="padding:0 .6rem .3rem">${esc(p.ad_marking)}</p>` : '')
       + `</div>`;
   }).join('');
   const hasMarking = promos.some(p=>p.ad_marking);
-  return `<div class="vk-promo-box"><h3>Скидки на билеты</h3>`
-    + `<p class="vk-promo-sub">Промокоды Яндекс.Афиши — вводить в мобильном приложении Яндекс.Афиша.</p>`
+  // Внутренняя разметка для блока «Где купить билет» — зеркало
+  // .po-promos из price_history_chart.html на сайте: без жёлтой
+  // подложки, строки с разделителями внутри общего бокса.
+  return `<div class="vk-po-promos">`
+    + `<p class="vk-po-note" style="margin:.2rem 0 .3rem">Промокоды Яндекс.Афиши — вводить в мобильном приложении Яндекс.Афиша:</p>`
     + items
-    + (!hasMarking && c.yandex_promo_ad_marking ? `<p class="vk-promo-ad">${esc(c.yandex_promo_ad_marking)}</p>` : '')
+    + (!hasMarking && c.yandex_promo_ad_marking ? `<p class="vk-po-adv" style="padding:0 .6rem .3rem">${esc(c.yandex_promo_ad_marking)}</p>` : '')
     + `</div>`;
 }
 // «Где купить билет» — зеркало po-table из price_history_chart.html:
 // логотип + площадка + «от N руб.» + брендовая кнопка «Выбрать билеты».
 function platformOffersHTML(c){
   const offers = (c.platform_offers||[]).filter(o=>o && o.url);
-  if(!offers.length) return '';
+  // Промокоды Яндекс.Афиши — внутри «Где купить билет», как .po-promos
+  // на сайте: без отдельной жёлтой плашки.
+  const promos = yandexPromosHTML(c);
+  if(!offers.length){
+    return promos ? `<div class="vk-po-box"><h3>Промокоды Яндекс.Афиши</h3>${promos}</div>` : '';
+  }
   const equal = offers.length>1 && new Set(offers.map(o=>o.price)).size<=1;
   const note = offers.length>1
     ? (equal ? 'Цены на всех билетных площадках одинаковые — приобретайте на любой.'
@@ -2619,7 +2640,9 @@ function platformOffersHTML(c){
   }).join('');
   return `<div class="vk-po-box"><h3>Где купить билет${offers.length>1?' ('+offers.length+')':''}</h3>`
     + (note? `<p class="vk-po-note">${esc(note)}</p>`:'')
-    + `<div class="vk-po-table">${rows}</div></div>`;
+    + `<div class="vk-po-table">${rows}</div>`
+    + promos
+    + `</div>`;
 }
 window.copyVkPromo = function(btn){
   // Копирование промокода: надпись «Скопировано!» держится, пока не нажмут другую кнопку.
@@ -2681,8 +2704,9 @@ function renderDetail(c, isFull){
   const imgUrl = c.main_image || '';
   const heroImg = imgUrl ? `<img class="detail__img" src="${esc(imgUrl)}" alt="${esc(c.title)}">` : `<div class="detail__img detail__img--placeholder"></div>`;
   const badge = ratingVal ? `<div class="detail__rating-badge ${ratingNum>=5?'featured':''}"><i class="fa-solid fa-star"></i> ${esc(ratingVal)}</div>` : '';
+  const likesTotal = Number(c.likes_total||0);
   const heart = state.hasAccount
-    ? `<button class="detail__like${state.likedIds[c.id]?' liked':''}" data-id="${c.id}" aria-label="Лайк"><i class="fa-solid fa-fire"></i></button>` : '';
+    ? `<button class="detail__like${state.likedIds[c.id]?' liked':''}" data-id="${c.id}" aria-label="Лайк"><i class="fa-solid fa-fire"></i>${likesTotal?`<span class="card-like-count">${likesTotal}</span>`:''}</button>` : '';
   const tags = (c.tags||[]).map((t,i)=>`<span class="detail-tag" data-type="${esc((t.type||'other').toLowerCase())}" data-index="${i%4}">${esc(t.name)}</span>`).join('');
   const coords = c.place?.coordinates || '';
   const routeHref = coords ? `https://yandex.ru/maps/?rtext=~${esc(coords)}` : '';
@@ -2729,7 +2753,6 @@ function renderDetail(c, isFull){
         ${tickets? ticketBtnHTML(tickets, c.price, c.ticket_vendor, c.id):''}
       </div>
     </div>
-    ${yandexPromosHTML(c)}
     ${platformOffersHTML(c)}
     ${bandsHTML}
     <div class="detail__actions">
@@ -3098,15 +3121,27 @@ function setAppVertical(v){
   syncAfishaUI();
 }
 const VERT_META={
-  music:{label:'Концерты',icon:'fa-music'},
-  show:{label:'Театры и шоу',icon:'fa-theater-masks'},
-  cinema:{label:'Кино',icon:'fa-film'}
+  music:{label:'Концерты',icon:'fa-music',afisha:'Афиша концертов'},
+  show:{label:'Театры и шоу',icon:'fa-theater-masks',afisha:'Театральная афиша'},
+  cinema:{label:'Кино',icon:'fa-film',afisha:'Киноафиша'}
 };
+// Заголовок хедера — как page_title сайта: «Афиша концертов Перми»,
+// «Театральная афиша Перми», «Киноафиша Перми» — по вертикали.
+function afishaHeaderTitle(){
+  const v=state.mapVertical||'music';
+  const meta=VERT_META[v]||VERT_META.music;
+  const c=cityBySlug(state.city);
+  return meta.afisha+' '+((c&&(c.genitive||c.name))||'Перми');
+}
 function syncAfishaUI(){
   const v=state.mapVertical||'music';
   const meta=VERT_META[v]||VERT_META.music;
   const lb=document.getElementById('afisha-dropdown-label'); if(lb) lb.textContent=meta.label;
   const ic=document.getElementById('afisha-dropdown-icon'); if(ic) ic.className='fas '+meta.icon;
+  try{
+    const titleEl=document.getElementById('header-city-title');
+    if(titleEl) titleEl.textContent=afishaHeaderTitle();
+  }catch(e){}
   document.querySelectorAll('.afisha-opt').forEach(el=>{
     const on=el.dataset.vert===v;
     const chk=el.querySelector('.afisha-check'); if(chk) chk.style.display=on?'':'none';
@@ -3216,8 +3251,10 @@ async function loadMapForDate(iso){
     const _baseAll = (state.allConcerts&&state.allConcerts.length)?state.allConcerts:state.concerts;
     const other=_baseAll.filter(c=>c.date!==iso);
     const incoming=j.events.map(normalizeApiEvent).filter(c=>c.slug);
-    // dedup
-    const seen=new Set(_baseAll.map(c=>c.slug));
+    // dedup против other, НЕ против _baseAll: события выбранной даты
+    // только что выкинуты из other — иначе seen их глушил и дата
+    // оставалась вообще без концертов («Нет событий» на любую дату).
+    const seen=new Set(other.map(c=>c.slug));
     const add = incoming.filter(c=>!seen.has(c.slug));
     state.allConcerts = [...other, ...add].sort((a,b)=> a.date.localeCompare(b.date));
     state.concerts = state.allConcerts.filter(vertPass);
@@ -3550,15 +3587,12 @@ function wire(){
   const updateSearchClear=()=>{ if(searchClear) searchClear.style.display = els.searchInput.value ? '' : 'none'; };
   els.searchInput.addEventListener('input', e=>{
     state.query=e.target.value;
-    if(state.query.trim()) state.timelineMode='search';
-    else if(state.timelineMode==='search') state.timelineMode=null;
     updateSearchClear();
     applyFilter();
   });
   if(searchClear) searchClear.addEventListener('click', ()=>{
     els.searchInput.value='';
     state.query='';
-    if(state.timelineMode==='search') state.timelineMode=null;
     updateSearchClear();
     applyFilter();
     try{ els.searchInput.focus({preventScroll:true}); }catch(e){ els.searchInput.focus(); }
