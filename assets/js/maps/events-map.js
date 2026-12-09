@@ -1030,7 +1030,8 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
 
         var detailsHtml = buildBalloonDetails(event);
         var hintHtml = detailsHtml
-            ? '<div class="pl-map-balloon__expand-hint"><i class="fas fa-chevron-up" aria-hidden="true"></i><span>Свайп вверх — подробнее</span></div>'
+            ? '<button type="button" class="pl-map-balloon__expand-hint" data-balloon-expand>' +
+              '<i class="fas fa-chevron-up" aria-hidden="true"></i><span>Подробнее</span></button>'
             : '';
 
         return '<button type="button" class="pl-map-balloon__close" aria-label="Закрыть">&times;</button>' +
@@ -1038,6 +1039,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
             (event.place ? '<p class="pl-map-balloon__place">' + placeText + '</p>' : '') +
             price +
             (timeText ? '<p class="pl-map-balloon__time">' + timeText + '</p>' : '') +
+            (event.views > 0 ? '<p class="pl-map-balloon__views"><i class="fa-regular fa-eye" aria-hidden="true"></i> ' + event.views + '</p>' : '') +
             free +
             detailsHtml +
             '<div class="pl-map-balloon__actions">' + aboutBtn + routeBtn + '</div>' +
@@ -1048,7 +1050,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
 
     var TICKET_LOGO_BASE = './assets/img/';
     var TICKET_BRAND_META = {
-        yandex: { cls: 'yandex', logo: 'yandex_afisha.svg', alt: 'Яндекс.Афиша' },
+        yandex: { cls: 'yandex', logo: 'yandex_afisha.svg', alt: 'Яндекс Афиша' },
         afisha: { cls: 'afisha', logo: 'afisha.svg', alt: 'Афиша' },
         kassir: { cls: 'kassir', logo: 'kassir.svg', alt: 'KASSIR.RU' },
         qtickets: { cls: 'qtickets', logo: 'qtickets.svg', alt: 'Qtickets' },
@@ -1126,7 +1128,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
             ? '<p class="yandex-promo-ad">' + escapeHtml(event.yandex_promo_ad_marking) + '</p>'
             : '';
         return '<div class="yandex-promo-box"><h2>Скидки на билеты</h2>' +
-            '<p class="yandex-promo-sub">Вводить промокод нужно в мобильном приложении Яндекс.Афиша.</p>' + items + marking + '</div>';
+            '<p class="yandex-promo-sub">Вводить промокод нужно в мобильном приложении Яндекс Афиша.</p>' + items + marking + '</div>';
     }
 
     function copyMapPromoCode(btn) {
@@ -1163,6 +1165,8 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
             fallback();
         }
     }
+    // Глобально — promo-apply.js делегирует клик по строке промокода.
+    window.copyMapPromoCode = copyMapPromoCode;
 
     function buildTicketButton(event) {
         var url = event.tickets;
@@ -1306,6 +1310,17 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         if (likeBtn) {
             likeBtn.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); toggleMapLike(event, likeBtn); });
         }
+        var expandBtn = state.balloonEl.querySelector('[data-balloon-expand]');
+        if (expandBtn) {
+            expandBtn.addEventListener('click', function (e) {
+                e.stopPropagation(); e.preventDefault();
+                if (state.balloonEl.classList.contains('pl-map-balloon--expanded')) {
+                    collapseBalloon();
+                } else {
+                    expandBalloon(balloonEvent() || event);
+                }
+            });
+        }
         var promoBtns = state.balloonEl.querySelectorAll('.yandex-promo-code');
         for (var i = 0; i < promoBtns.length; i++) {
             promoBtns[i].addEventListener('click', function () { copyMapPromoCode(this); });
@@ -1314,6 +1329,8 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
 
     function openBalloon(event, pinEl) {
         state.balloonOpenId = event.id;
+        // Открытие балуна = просмотр концерта (общий счётчик views_total).
+        if (window.permTrackView) window.permTrackView(event.id);
 
         var livePin = (pinEl && pinEl.isConnected) ? pinEl : null;
         if (!livePin) {

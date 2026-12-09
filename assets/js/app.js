@@ -72,6 +72,22 @@ const els = {
   premiereTitleLink: $('#premiere-title-link'),
   premiereTitleText: $('#premiere-title-text'),
   premiereTitleIcon: $('#premiere-title-icon'),
+  heroRow: $('#hero-row'),
+  sliderHero: $('#slider-hero'),
+  heroBadge: $('#hero-badge'),
+  heroTitleLink: $('#hero-title-link'),
+  freeRow: $('#free-row'),
+  sliderFree: $('#slider-free'),
+  freeBadge: $('#free-badge'),
+  freeTitleLink: $('#free-title-link'),
+  trendingRow: $('#trending-row'),
+  sliderTrending: $('#slider-trending'),
+  trendingBadge: $('#trending-badge'),
+  trendingTitleLink: $('#trending-title-link'),
+  promoCodesBlock: $('#promo-codes-block'),
+  promoCodesList: $('#promo-codes-list'),
+  promoCodesApply: $('#promo-codes-apply'),
+  promoCodesAdv: $('#promo-codes-adv'),
   calOverlay: $('#cal-overlay'),
   calModal: $('#cal-modal'),
   top10Row: $('#top10-row'),
@@ -1319,6 +1335,18 @@ async function loadData(){
     state.premiereRaw = pmRaw.map(normalizeApiConcert).filter(c=>c.slug && c.date);
   }catch(e){ state.premiereRaw=[]; }
   state.premierePool = (state.premiereRaw||[]).filter(vertPass);
+  // «Самые ожидаемые» — hero-слайдер как на сайте (pool=hotnew, серверный порядок).
+  try{
+    const heroRes = await cachedFetch(ck('pl2_hero_'), `${API_BASE}/api/concerts/?${cityQuery()}&pool=hotnew&short=1&limit=30`, 10*60*1000);
+    const heroRaw = Array.isArray(heroRes) ? heroRes : ((heroRes && heroRes.results) || []);
+    state.heroRaw = heroRaw.map(normalizeApiConcert).filter(c=>c.slug && c.date);
+  }catch(e){ state.heroRaw=[]; }
+  // «Бесплатный вход» — как вкладка «Выгодно» на сайте (?free=1).
+  try{
+    const freeRes = await cachedFetch(ck('pl2_free_'), `${API_BASE}/api/concerts/?${cityQuery()}&free=1&short=1&limit=30`, 10*60*1000);
+    const freeRaw = Array.isArray(freeRes) ? freeRes : ((freeRes && freeRes.results) || []);
+    state.freeRaw = freeRaw.map(normalizeApiConcert).filter(c=>c.slug && c.date);
+  }catch(e){ state.freeRaw=[]; }
   // Промокоды Яндекс Афиши — глобальный список для чипов на карточках
   // (атрибуция у Яндекса идёт по промокоду, а не по ссылке).
   try{
@@ -1463,6 +1491,7 @@ function normalizeApiConcert(c){
     is_sold_out: !!c.is_sold_out, is_cancelled: !!c.is_cancelled,
     is_pushkin_card: !!c.is_pushkin_card,
     likes_total: Number(c.likes_total||0),
+    date_added: c.date_added||null, views_total: Number(c.views_total||0),
     ticket_brand: c.ticket_brand||'', ticket_url: c.ticket_url||'',
     offer_brands: Array.isArray(c.offer_brands)? c.offer_brands : [],
     platform_offers: Array.isArray(c.platform_offers)? c.platform_offers : [],
@@ -1499,6 +1528,7 @@ function normalizeApiConcertLight(c){
     is_sold_out: !!c.is_sold_out, is_cancelled: !!c.is_cancelled,
     is_pushkin_card: !!c.is_pushkin_card,
     likes_total: Number(c.likes_total||0),
+    date_added: c.date_added||null, views_total: Number(c.views_total||0),
     ticket_brand: c.ticket_brand||'', ticket_url: c.ticket_url||'',
     offer_brands: Array.isArray(c.offer_brands)? c.offer_brands : [],
     session_count: Number(c.session_count||0),
@@ -1915,6 +1945,75 @@ function tlOfferChipsHTML(c){
   return `<span class="schedule-offers" title="Билеты на нескольких площадках">${brands.map(b=>`<span class="schedule-offer schedule-offer--${esc(b)}">${cardBrandLogo(b,'')}</span>`).join('')}</span>`;
 }
 
+// «Набирают популярность» — как на сайте: сортировка по просмотрам
+// (views_total из короткой карточки API) внутри текущего пула.
+function trendingConcerts(){
+  return (state.concerts||[])
+    .filter(c=>c.views_total>0)
+    .sort((a,b)=>(b.views_total||0)-(a.views_total||0))
+    .slice(0,80);
+}
+
+// Блок промокодов Яндекс Афиши как на главной сайта: строки кодов,
+// клик копирует код и активирует CTA «Применить промокод…» (referral_link
+// именно этого кода). Выбор не переживает перезагрузку (в памяти страницы).
+function renderPromoCodesBlock(){
+  const block = els.promoCodesBlock, list = els.promoCodesList;
+  if(!block || !list) return;
+  const promos = state.yandexPromos || [];
+  if(!promos.length){ block.style.display='none'; return; }
+  block.style.display='';
+  const html = promos.map(p=>{
+    const cond = 'при заказе от ' + (p.min_price||0) + ' руб.'
+      + (p.new_only ? ' · только для новых пользователей' : ' · для всех пользователей');
+    return '<div class="mpromo-row" data-link="'+esc(p.referral_link||'')+'" data-ad="'+esc(p.ad_marking||'')+'">'
+      + '<div class="mpromo-info"><span class="mpromo-discount">'+esc(p.discount_text||'')+'</span>'
+      + '<span class="mpromo-cond">'+esc(cond)+'</span></div>'
+      + '<button type="button" class="mpromo-code" data-code="'+esc(p.code||'')+'"><span class="mpromo-code-text">'+esc(p.code||'')+'</span><i class="fa-solid fa-copy"></i></button>'
+      + '</div>';
+  }).join('');
+  if(list._plHtml===html) return;
+  list._plHtml = html;
+  list.innerHTML = html;
+  list.querySelectorAll('.mpromo-code').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const row = btn.closest('.mpromo-row');
+      const code = btn.getAttribute('data-code')||'';
+      const done = ()=>{
+        list.querySelectorAll('.mpromo-code').forEach(b=>{
+          if(b!==btn) b.classList.remove('copied');
+          const t=b.querySelector('.mpromo-code-text');
+          if(t && b!==btn) t.textContent=b.getAttribute('data-code')||'';
+        });
+        btn.classList.add('copied');
+        const label=btn.querySelector('.mpromo-code-text');
+        if(label) label.textContent='Скопировано!';
+        const apply=els.promoCodesApply;
+        if(apply && row){
+          const link=row.getAttribute('data-link')||'';
+          if(link){
+            apply.setAttribute('href', link);
+            apply.classList.remove('mpromo-apply--off');
+            apply.removeAttribute('title');
+            apply.textContent='Применить промокод на Яндекс Афиша';
+          }
+          const adv=els.promoCodesAdv;
+          if(adv){ adv.textContent=(code?'Промокод '+code+' · ':'')+(row.getAttribute('data-ad')||''); adv.hidden=false; }
+        }
+      };
+      const fallback=()=>{
+        const ta=document.createElement('textarea');
+        ta.value=code; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        try{ document.execCommand('copy'); }catch(e){}
+        document.body.removeChild(ta); done();
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fallback);
+      else fallback();
+    });
+  });
+}
+
 function renderSliders(){
   const hasDateFilter = !!state.range || !!state.selectedDate || state.query.trim()!=='' ;
   const showTimeline = !!state.timelineMode;
@@ -1946,6 +2045,10 @@ function renderSliders(){
     if(els.sliderPromo) els.sliderPromo.style.display='none';
     if(els.sliderPriceDrop) els.sliderPriceDrop.style.display='none';
     if(els.sliderPremiere) els.sliderPremiere.style.display='none';
+    if(els.sliderHero) els.sliderHero.style.display='none';
+    if(els.sliderFree) els.sliderFree.style.display='none';
+    if(els.sliderTrending) els.sliderTrending.style.display='none';
+    if(els.promoCodesBlock) els.promoCodesBlock.style.display='none';
     els.dateTitleText.textContent=title;
     renderSlider(els.sliderDate, els.dateRow, list, total, 'date', title);
     // «Смотреть все» для поиска не ведёт на таймлайн — полного
@@ -1986,6 +2089,21 @@ function renderSliders(){
         }
       }
     }
+    // «Самые ожидаемые» — hero-слайдер как на сайте (pool=hotnew с сервера:
+    // свежесть окна + популярность + затухание ожидаемости).
+    if(els.sliderHero){
+      const heroList = (state.heroRaw||[]).filter(vertPass);
+      const showHero = heroList.length>0;
+      els.sliderHero.style.display = showHero ? '' : 'none';
+      if(showHero){
+        renderSlider(els.sliderHero, els.heroRow, heroList, heroList.length, 'hero', 'Самые ожидаемые');
+        if(els.heroTitleLink) els.heroTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('onsale')};
+        if(els.heroBadge){
+          if(heroList.length>10){ els.heroBadge.textContent=`Смотреть все ${heroList.length}`; els.heroBadge.style.display='inline-flex'; els.heroBadge.onclick=(e)=>{e.preventDefault(); openTimeline('onsale')}; }
+          else els.heroBadge.style.display='none';
+        }
+      }
+    }
     const top10Total = state.top10Pool.length;
     renderSlider(els.sliderTop10, els.top10Row, state.top10Pool, top10Total, 'top10', 'Топ-10');
     // Город в заголовке слайдера для SEO и различения городов
@@ -2001,6 +2119,8 @@ function renderSliders(){
     els.top10TitleLink.style.cursor='default';
     els.top10TitleLink.removeAttribute('href');
     if(els.top10Badge) els.top10Badge.style.display='none';
+    // Блок промокодов Яндекс Афиши — после топ-10, как на главной сайта.
+    renderPromoCodesBlock();
     const upcomingTotal = state.fullLoaded ? state.upcomingPool.length : (state.upcomingTotalCache || state.upcomingPool.length);
     renderSlider(els.sliderUpcoming, els.upcomingRow, state.upcomingPool, upcomingTotal, 'upcoming', 'Ближайшие');
     els.upcomingTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('upcoming')};
@@ -2044,6 +2164,35 @@ function renderSliders(){
         }
       }
     }
+    // «Бесплатный вход» — вторая вкладка «Выгодно» на сайте.
+    if(els.sliderFree){
+      const freeList = (state.freeRaw||[]).filter(vertPass);
+      state.freePool = freeList;
+      const showFree = freeList.length>0;
+      els.sliderFree.style.display = showFree ? '' : 'none';
+      if(showFree){
+        renderSlider(els.sliderFree, els.freeRow, freeList, freeList.length, 'free', 'Бесплатный вход');
+        if(els.freeTitleLink) els.freeTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('free')};
+        if(els.freeBadge){
+          if(freeList.length>10){ els.freeBadge.textContent=`Смотреть все ${freeList.length}`; els.freeBadge.style.display='inline-flex'; els.freeBadge.onclick=(e)=>{e.preventDefault(); openTimeline('free')}; }
+          else els.freeBadge.style.display='none';
+        }
+      }
+    }
+    // «Набирают популярность» — по просмотрам, как на сайте.
+    if(els.sliderTrending){
+      const trendList = trendingConcerts();
+      const showTrend = trendList.length>=5;
+      els.sliderTrending.style.display = showTrend ? '' : 'none';
+      if(showTrend){
+        renderSlider(els.sliderTrending, els.trendingRow, trendList, trendList.length, 'trending', 'Набирают популярность');
+        if(els.trendingTitleLink) els.trendingTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('trending')};
+        if(els.trendingBadge){
+          if(trendList.length>10){ els.trendingBadge.textContent=`Смотреть все ${trendList.length}`; els.trendingBadge.style.display='inline-flex'; els.trendingBadge.onclick=(e)=>{e.preventDefault(); openTimeline('trending')}; }
+          else els.trendingBadge.style.display='none';
+        }
+      }
+    }
   } else {
     // timeline mode: hide all sliders
     els.sliderDate.style.display='none';
@@ -2053,6 +2202,10 @@ function renderSliders(){
     if(els.sliderPromo) els.sliderPromo.style.display='none';
     if(els.sliderPriceDrop) els.sliderPriceDrop.style.display='none';
     if(els.sliderPremiere) els.sliderPremiere.style.display='none';
+    if(els.sliderHero) els.sliderHero.style.display='none';
+    if(els.sliderFree) els.sliderFree.style.display='none';
+    if(els.sliderTrending) els.sliderTrending.style.display='none';
+    if(els.promoCodesBlock) els.promoCodesBlock.style.display='none';
     els.timelineWrap.style.display='';
   }
 }
@@ -2289,8 +2442,12 @@ function applyFilter(){
     list = [...state.priceDropPool].slice(0,80);
   } else if(state.timelineMode==='premiere'){
     list = [...state.premierePool].slice(0,80);
+  } else if(state.timelineMode==='onsale'){
+    list = (state.heroRaw||[]).filter(vertPass).slice(0,80);
+  } else if(state.timelineMode==='trending'){
+    list = trendingConcerts();
   } else if(state.timelineMode==='free'){
-    list = state.freePool.slice();
+    list = (state.freePool||[]).slice();
   } else if(state.timelineMode==='upcoming'){
     list = [...state.upcomingPool].slice(0,400);
   } else if(state.timelineMode==='date'){
@@ -2545,19 +2702,28 @@ function ticketVendor(url){
   if(u.includes('qtickets')) return 'qtickets';
   return 'default';
 }
-function ticketBtnHTML(tickets, price, vendor, cid){
+function buyBtnLabel(price, offers){
+  // Зеркало js-live-buy-price на сайте: «Купить билеты» когда цена
+  // неизвестна (0/пусто при наличии ссылки), «Бесплатно» для price=0
+  // без билетов, иначе «Купить билеты от N руб.» (минимум по офферам).
+  const prices = (offers||[]).map(o=>Number(o&&o.price)).filter(n=>isFinite(n)&&n>0);
+  const p = prices.length ? Math.min.apply(null, prices) : Number(price);
+  if(price===0 && !(offers&&offers.length)) return 'Бесплатно';
+  if(!p || p<=0) return 'Купить билеты';
+  return 'Купить билеты от ' + p.toLocaleString('ru-RU') + ' руб.';
+}
+function ticketBtnHTML(tickets, price, vendor, cid, offers){
   // vendor — ticket_vendor с сервера (уже с учётом ShortLink); фолбэк — локальное определение.
-  // Цена живёт в крошке деталки, кнопка — только доступность + бренд оператора.
   const v = vendor || ticketVendor(tickets);
-  const priceSuffix = price===0 ? ' — Бесплатно' : '';
+  const label = esc(buyBtnLabel(price, offers));
   let html;
-  if(v==='yandex') html = `<a class="detail-ticket detail-ticket--yandex" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/yandex_afisha.svg" alt="Яндекс.Афиша"><span>Есть билеты на Яндекс.Афише</span></a>`;
-  else if(v==='mts') html = `<a class="detail-ticket detail-ticket--mts" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/mts.webp" alt="МТС Live"><span>Есть билеты на МТС Live</span></a>`;
-  else if(v==='ticketland') html = `<a class="detail-ticket detail-ticket--ticketland" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/ticketland.svg" alt="Ticketland"><span>Есть билеты на Ticketland</span></a>`;
-  else if(v==='afisha') html = `<a class="detail-ticket detail-ticket--afisha" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/afisha.svg" alt="Афиша"><span>Есть билеты на Афише</span></a>`;
-  else if(v==='kassir') html = `<a class="detail-ticket detail-ticket--kassir" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/kassir.svg" alt="KASSIR.RU"><span>Есть билеты на KASSIR.RU</span></a>`;
-  else if(v==='qtickets') html = `<a class="detail-ticket detail-ticket--qtickets" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/qtickets.svg" alt="Qtickets"><span>Есть билеты на Qtickets</span></a>`;
-  else html = `<a class="detail-ticket" href="${esc(tickets)}" target="_blank" rel="noopener"><i class="fas fa-ticket"></i><span>Купить билет${esc(priceSuffix)}</span></a>`;
+  if(v==='yandex') html = `<a class="detail-ticket detail-ticket--yandex" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/yandex_afisha.svg" alt="Яндекс Афиша"><span>${label}</span></a>`;
+  else if(v==='mts') html = `<a class="detail-ticket detail-ticket--mts" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/mts.webp" alt="МТС Live"><span>${label}</span></a>`;
+  else if(v==='ticketland') html = `<a class="detail-ticket detail-ticket--ticketland" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/ticketland.svg" alt="Ticketland"><span>${label}</span></a>`;
+  else if(v==='afisha') html = `<a class="detail-ticket detail-ticket--afisha" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/afisha.svg" alt="Афиша"><span>${label}</span></a>`;
+  else if(v==='kassir') html = `<a class="detail-ticket detail-ticket--kassir" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/kassir.svg" alt="KASSIR.RU"><span>${label}</span></a>`;
+  else if(v==='qtickets') html = `<a class="detail-ticket detail-ticket--qtickets" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/qtickets.svg" alt="Qtickets"><span>${label}</span></a>`;
+  else html = `<a class="detail-ticket" href="${esc(tickets)}" target="_blank" rel="noopener"><i class="fas fa-ticket"></i><span>${label}</span></a>`;
   // Атрибуты для глобального пинга кликов (см. слушатель ниже).
   if(cid){
     html = html.replace(/class="detail-ticket([^"]*)"/,
@@ -2607,7 +2773,7 @@ function yandexPromosHTML(c){
   // .po-promos из price_history_chart.html на сайте: без жёлтой
   // подложки, строки с разделителями внутри общего бокса.
   return `<div class="vk-po-promos">`
-    + `<p class="vk-po-note" style="margin:.2rem 0 .3rem">Промокоды Яндекс.Афиши — вводить в мобильном приложении Яндекс.Афиша:</p>`
+    + `<p class="vk-po-note" style="margin:.2rem 0 .3rem">Промокоды Яндекс Афиши — вводить в мобильном приложении Яндекс Афиша:</p>`
     + items
     + (!hasMarking && c.yandex_promo_ad_marking ? `<p class="vk-po-adv" style="padding:0 .6rem .3rem">${esc(c.yandex_promo_ad_marking)}</p>` : '')
     + `</div>`;
@@ -2616,11 +2782,11 @@ function yandexPromosHTML(c){
 // логотип + площадка + «от N руб.» + брендовая кнопка «Выбрать билеты».
 function platformOffersHTML(c){
   const offers = (c.platform_offers||[]).filter(o=>o && o.url);
-  // Промокоды Яндекс.Афиши — внутри «Где купить билет», как .po-promos
+  // Промокоды Яндекс Афиши — внутри «Где купить билет», как .po-promos
   // на сайте: без отдельной жёлтой плашки.
   const promos = yandexPromosHTML(c);
   if(!offers.length){
-    return promos ? `<div class="vk-po-box"><h3>Промокоды Яндекс.Афиши</h3>${promos}</div>` : '';
+    return promos ? `<div class="vk-po-box"><h3>Промокоды Яндекс Афиши</h3>${promos}</div>` : '';
   }
   const equal = offers.length>1 && new Set(offers.map(o=>o.price)).size<=1;
   const note = offers.length>1
@@ -2711,7 +2877,7 @@ function renderDetail(c, isFull){
   const coords = c.place?.coordinates || '';
   const routeHref = coords ? `https://yandex.ru/maps/?rtext=~${esc(coords)}` : '';
   const tickets = c.tickets || '';
-  // Цену показываем в крошке всегда (как у Яндекс.Афиши) — кнопка больше цену не дублирует.
+  // Цену показываем в крошке всегда (как у Яндекс Афиши) — кнопка больше цену не дублирует.
   const pricePart = c.price===0 ? ' › Бесплатно' : (c.price ? ` › от ${c.price}руб.` : '');
   const infoStr = [datePart||'Дата уточняется', venuePart||''].filter(Boolean).join(' › ') + pricePart;
   const srcLink = c.link || '';
@@ -2750,7 +2916,7 @@ function renderDetail(c, isFull){
         <h1 class="detail__title">${esc(c.title)}</h1>
         <div class="detail__hero-info">${esc(infoStr)}</div>
         ${tags? `<div class="detail__hero-tags">${tags}</div>`:''}
-        ${tickets? ticketBtnHTML(tickets, c.price, c.ticket_vendor, c.id):''}
+        ${tickets? ticketBtnHTML(tickets, c.price, c.ticket_vendor, c.id, c.platform_offers):''}
       </div>
     </div>
     ${platformOffersHTML(c)}

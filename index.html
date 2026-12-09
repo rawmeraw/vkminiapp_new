@@ -94,13 +94,13 @@
       <!-- Feed Sliders -->
       <div id="feed-sliders">
 
-        <!-- Премьеры недели — только вертикали «Театры и шоу»/«Кино» -->
-        <div class="horizontal-slider premiere" id="slider-premiere" style="display:none">
+        <!-- Самые ожидаемые — hero-слайдер как на сайте (hotnew-пул) -->
+        <div class="horizontal-slider hero" id="slider-hero" style="display:none">
           <h2 class="section-title">
-            <a class="section-header-wrapper" id="premiere-title-link" href="#"><i id="premiere-title-icon" class="fas fa-theater-masks"></i> <span id="premiere-title-text">Премьеры недели</span></a>
-            <a class="section-count-badge" id="premiere-badge" style="display:none"></a>
+            <a class="section-header-wrapper" id="hero-title-link" href="#"><i class="fas fa-fire"></i> Самые ожидаемые</a>
+            <a class="section-count-badge" id="hero-badge" style="display:none"></a>
           </h2>
-          <div class="horizontal-slider-row" id="premiere-row"></div>
+          <div class="horizontal-slider-row" id="hero-row"></div>
           <div class="horizontal-slider-arrow left hidden"><i class="fas fa-chevron-left"></i></div>
           <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
         </div>
@@ -116,6 +116,61 @@
           <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
         </div>
 
+        <!-- Промокоды Яндекс Афиши — блок кодов как на главной сайта -->
+        <div class="promo-codes-block" id="promo-codes-block" style="display:none">
+          <h2 class="section-title"><i class="fas fa-percent"></i> Промокоды Яндекс Афиши</h2>
+          <p class="mpromo-note">Промокоды нужно вводить в мобильном приложении Яндекс Афиша:</p>
+          <div id="promo-codes-list"></div>
+          <div class="mpromo-cta">
+            <a class="mpromo-apply mpromo-apply--off" id="promo-codes-apply" target="_blank" rel="noopener" title="Сначала скопируйте промокод">Скопируйте промокод</a>
+            <span class="mpromo-adv" id="promo-codes-adv" hidden></span>
+          </div>
+        </div>
+
+        <!-- Цена снизилась -->
+        <div class="horizontal-slider pricedrop" id="slider-pricedrop" style="display:none">
+          <h2 class="section-title">
+            <a class="section-header-wrapper" id="pricedrop-title-link" href="#"><i class="fas fa-arrow-trend-down"></i> Цена снизилась</a>
+            <a class="section-count-badge" id="pricedrop-badge" style="display:none"></a>
+          </h2>
+          <div class="horizontal-slider-row" id="price-drop-row"></div>
+          <div class="horizontal-slider-arrow left hidden"><i class="fas fa-chevron-left"></i></div>
+          <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
+        </div>
+
+        <!-- Бесплатный вход — вкладка «Выгодно» на сайте -->
+        <div class="horizontal-slider free" id="slider-free" style="display:none">
+          <h2 class="section-title">
+            <a class="section-header-wrapper" id="free-title-link" href="#"><i class="fas fa-ticket"></i> Бесплатный вход</a>
+            <a class="section-count-badge" id="free-badge" style="display:none"></a>
+          </h2>
+          <div class="horizontal-slider-row" id="free-row"></div>
+          <div class="horizontal-slider-arrow left hidden"><i class="fas fa-chevron-left"></i></div>
+          <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
+        </div>
+
+        <!-- Для вас (VK рекомендации) — только если есть -->
+        <div class="horizontal-slider foryou" id="slider-foryou" style="display:none">
+          <h2 class="section-title">
+            <a class="section-header-wrapper" id="foryou-title-link" href="#"><i class="fa-solid fa-heart"></i> Рекомендации для вас</a>
+            <a class="section-count-badge" id="foryou-badge" style="display:none"></a>
+          </h2>
+          <div class="horizontal-slider-row" id="foryou-row"></div>
+          <div class="horizontal-slider-arrow left hidden"><i class="fas fa-chevron-left"></i></div>
+          <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
+        </div>
+
+        <!-- Набирают популярность — как на сайте (просмотры) -->
+        <div class="horizontal-slider trending" id="slider-trending" style="display:none">
+          <h2 class="section-title">
+            <a class="section-header-wrapper" id="trending-title-link" href="#"><i class="fas fa-arrow-trend-up"></i> Набирают популярность</a>
+            <a class="section-count-badge" id="trending-badge" style="display:none"></a>
+          </h2>
+          <div class="horizontal-slider-row" id="trending-row"></div>
+          <div class="horizontal-slider-arrow left hidden"><i class="fas fa-chevron-left"></i></div>
+          <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
+        </div>
+
         <!-- Ближайшие -->
         <div class="horizontal-slider upcoming" id="slider-upcoming">
           <h2 class="section-title">
@@ -127,35 +182,24 @@
           <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
         </div>
 
-        <!-- Для вас (VK рекомендации) — как на сайте, только если есть -->
-        <div class="horizontal-slider foryou" id="slider-foryou" style="display:none">
+        <!-- Премьеры недели — только вертикали «Театры и шоу»/«Кино» (как vertical_new на сайте) -->
+        <div class="horizontal-slider premiere" id="slider-premiere" style="display:none">
           <h2 class="section-title">
-            <a class="section-header-wrapper" id="foryou-title-link" href="#"><i class="fa-solid fa-heart"></i> Рекомендации для вас</a>
-            <a class="section-count-badge" id="foryou-badge" style="display:none"></a>
+            <a class="section-header-wrapper" id="premiere-title-link" href="#"><i id="premiere-title-icon" class="fas fa-theater-masks"></i> <span id="premiere-title-text">Премьеры недели</span></a>
+            <a class="section-count-badge" id="premiere-badge" style="display:none"></a>
           </h2>
-          <div class="horizontal-slider-row" id="foryou-row"></div>
+          <div class="horizontal-slider-row" id="premiere-row"></div>
           <div class="horizontal-slider-arrow left hidden"><i class="fas fa-chevron-left"></i></div>
           <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
         </div>
 
-        <!-- Промокоды (Яндекс Афиша) — ниже рекомендаций -->
+        <!-- Концерты с промокодами -->
         <div class="horizontal-slider promo" id="slider-promo" style="display:none">
           <h2 class="section-title">
             <a class="section-header-wrapper" id="promo-title-link" href="#"><i class="fa-solid fa-percent"></i> Промокоды на билеты</a>
             <a class="section-count-badge" id="promo-badge" style="display:none"></a>
           </h2>
           <div class="horizontal-slider-row" id="promo-row"></div>
-          <div class="horizontal-slider-arrow left hidden"><i class="fas fa-chevron-left"></i></div>
-          <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
-        </div>
-
-        <!-- Цена снизилась — ниже промокодов -->
-        <div class="horizontal-slider pricedrop" id="slider-pricedrop" style="display:none">
-          <h2 class="section-title">
-            <a class="section-header-wrapper" id="pricedrop-title-link" href="#"><i class="fas fa-arrow-trend-down"></i> Цена снизилась</a>
-            <a class="section-count-badge" id="pricedrop-badge" style="display:none"></a>
-          </h2>
-          <div class="horizontal-slider-row" id="price-drop-row"></div>
           <div class="horizontal-slider-arrow left hidden"><i class="fas fa-chevron-left"></i></div>
           <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
         </div>
@@ -277,6 +321,6 @@
 
   <script src="./assets/js/maps/map-core.js?v=20260910" defer></script>
   <script src="./assets/js/maps/events-map.js?v=20261206" defer></script>
-  <script type="module" src="./assets/js/app.js?v=20261208c"></script>
+  <script type="module" src="./assets/js/app.js?v=20261208d"></script>
 </body>
 </html>

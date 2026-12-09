@@ -782,6 +782,17 @@ body.pl-map-fs #map {
     color: #444;
 }
 
+.pl-map-balloon__views {
+    margin: -8px 0 12px;
+    font-family: 'Jost', Arial, sans-serif;
+    font-size: 0.72rem;
+    color: #999;
+}
+
+.pl-map-balloon__views i {
+    margin-right: 3px;
+}
+
 .pl-map-balloon__time {
     margin: 0 0 12px;
     font-family: 'IBM Plex Serif', Georgia, serif;
@@ -818,6 +829,12 @@ body.pl-map-fs #map {
 .pl-map-balloon--expanded .pl-map-balloon__details {
     max-height: 6000px;
     opacity: 1;
+}
+
+.pl-map-balloon--expanded {
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .pl-map-balloon__desc {
@@ -1056,7 +1073,7 @@ body.pl-map-fs #map {
 }
 
 .pl-map-balloon__expand-hint {
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
@@ -1071,8 +1088,15 @@ body.pl-map-fs #map {
     font-size: 0.65rem;
 }
 
-.pl-map-balloon--expanded .pl-map-balloon__expand-hint {
-    display: none;
+.pl-map-balloon__expand-hint {
+    width: 100%;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.pl-map-balloon--expanded .pl-map-balloon__expand-hint i {
+    transform: rotate(180deg);
 }
 
 .pl-map-balloon__actions {
@@ -2163,3 +2187,9 @@ a.pl-map-balloon__venue-name:hover {
   .vert-pill.is-active{background:var(--vp,#64748b);color:#fff}
 }
 @media(min-width:769px){.pl-header #afisha-dropdown{display:inline-block}}
+
+/* Шрифты карты как на сайте (09.12.2026): заголовок балуна и календарь —
+   Cakra (дисплейный), текст балуна — Roboto Slab. Раньше здесь Jost/системные. */
+.pl-map-balloon{font-family:'Roboto Slab',Georgia,serif}
+.pl-map-balloon__title{font-family:'Cakra','Roboto Slab',Arial,sans-serif}
+.pl-map-mcal__label,.pl-map-mcal__day,.pl-map-mcal__wd{font-family:'Cakra','Roboto Slab',Arial,sans-serif}

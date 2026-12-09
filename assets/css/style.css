@@ -300,10 +300,8 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .schedule-offer img{width:12px;height:12px;object-fit:contain;display:block}
 .schedule-offer--mts img{filter:brightness(0) invert(1)}
 .schedule-offer--ticketland img{width:auto;height:10px}
-/* «Стакан» наполненности — как site .cal-fill: заливка снизу вверх на --fill% */
-.calendar-date.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.03) var(--fill,0%),rgba(0,0,0,0) var(--fill,0%))}
-.calendar-date.selected.cal-fill,.calendar-date.in-range.cal-fill{background-image:none}
-.pl-map-mcal__day.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.03) var(--fill,0%),rgba(0,0,0,0) var(--fill,0%))}
+/* «Стакан» наполненности убран (09.12.2026): градиентная кромка читалась
+   как тёмная 1px-полоска сверху плашек дат. Заливки нет, --fill в JS не используется. */
 /* Дисплейный шрифт Cakra — как на сайте: заголовки, названия, цифры */
 .card-title,.card-rank,.card-rating-badge,.card-rating,.section-title,.calendar-date__day,.calendar-month-label,.slider-title,.detail__title{font-family:'Cakra','Roboto Slab',Georgia,serif}
 .card-rating-badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.95);padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12);display:inline-flex;align-items:center;gap:4px}
@@ -679,3 +677,17 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
   .cities-filter{min-width:0;width:100%}
   .cities-geo-btn{justify-content:center}
 }
+
+/* Блок промокодов Яндекс Афиши на главной — как promo-home на сайте */
+.promo-codes-block{margin:22px 16px 4px}
+.mpromo-note{font-size:12.5px;color:#666;margin:6px 0 10px}
+.mpromo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #eee}
+.mpromo-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mpromo-discount{font-weight:700;font-size:14px}
+.mpromo-cond{font-size:12px;color:#888}
+.mpromo-code{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px dashed #bbb;background:#fff;font-family:'Roboto Slab',Georgia,serif;font-weight:700;font-size:13px;color:#222;cursor:pointer}
+.mpromo-code.copied{border-style:solid;border-color:#2e7d32;color:#2e7d32}
+.mpromo-cta{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.mpromo-apply{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:12px;background:linear-gradient(135deg,#e14425,#ff6b4a);color:#fff;font-family:'Roboto Slab',Georgia,serif;font-weight:700;font-size:14px;text-decoration:none}
+.mpromo-apply--off{opacity:.55}
+.mpromo-adv{font-size:10.5px;color:#999}
