@@ -2246,7 +2246,7 @@ function renderSlider(slider, row, list, total, type, title){
     more.style.background='linear-gradient(135deg,#e14425,#ff6b35)';
     more.href='#';
     more.innerHTML=`<div class="see-all-wrapper"><div class="see-all-content"><div class="see-all-icon"><i class="fa-solid fa-arrow-right"></i></div><div class="see-all-text">Смотреть все ${total}</div><div class="see-all-count">${total} концертов</div></div></div>`;
-    more.addEventListener('click',e=>{e.preventDefault(); openTimeline(type)});
+    more.addEventListener('click',e=>{e.preventDefault(); openTimeline(({hero:'onsale'})[type]||type)});
     row.appendChild(more);
   }
   bindSliderArrows(slider);
@@ -2910,7 +2910,7 @@ function renderDetail(c, isFull){
   const ratingVal = c.display_rating||c.cached_rating||'';
   const imgUrl = c.main_image || '';
   const heroImg = imgUrl ? `<img class="detail__img" src="${esc(imgUrl)}" alt="${esc(c.title)}">` : `<div class="detail__img detail__img--placeholder"></div>`;
-  const badge = ratingVal ? `<div class="detail__rating-badge ${ratingNum>=5?'featured':''}"><i class="fa-solid fa-star"></i> ${esc(ratingVal)}</div>` : '';
+  const badge = `<div class="detail__views-badge"><i class="fa-solid fa-eye"></i> ${Number(c.views_total||0).toLocaleString('ru-RU')}</div>`;
   const likesTotal = Number(c.likes_total||0);
   const heart = state.hasAccount
     ? `<button class="detail__like${state.likedIds[c.id]?' liked':''}" data-id="${c.id}" aria-label="Лайк"><i class="fa-solid fa-fire"></i>${likesTotal?`<span class="card-like-count">${likesTotal}</span>`:''}</button>` : '';

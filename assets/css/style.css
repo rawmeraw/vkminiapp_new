@@ -211,7 +211,7 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 
 /* Sliders — permlive style */
 .horizontal-slider{position:relative;padding:8px 0 12px;margin:8px 0;overflow:hidden;max-width:100%}
-.horizontal-slider .section-title{font-family:'Roboto Slab',Georgia,serif;font-size:24px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
+.horizontal-slider .section-title{font-family:'Cakra','Roboto Slab',Arial,sans-serif;font-size:24px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
 .horizontal-slider .section-title i{color:var(--red);font-size:14px}
 .horizontal-slider.top-10 .section-title i{color:#ffc107}
 .section-header-wrapper{display:flex;align-items:center;gap:8px}
@@ -699,7 +699,7 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .tl-pill--fresh{background:#fdecea;color:#d32f2f}
 .tl-pill--pricedrop{background:#eceff1;color:#455a64}
 .section-title{text-align:left}
-.promo-codes-block .section-title{font-family:'Roboto Slab',Georgia,serif;font-size:24px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
+.promo-codes-block .section-title{font-family:'Cakra','Roboto Slab',Arial,sans-serif;font-size:24px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
 /* Weekday-варианты плашек календаря (как на сайте) */
 .calendar-date.selected .calendar-date__wd{color:rgba(30,30,30,.6)!important;-webkit-text-fill-color:rgba(30,30,30,.6)!important}
 .calendar-date--weekend .calendar-date__wd{color:var(--red)!important;-webkit-text-fill-color:var(--red)!important}
@@ -715,3 +715,20 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 
 /* День недели в плашках ленты — Cakra (как заголовки календаря). */
 .calendar-date__wd{font-family:'Cakra','Roboto Slab',Arial,sans-serif}
+
+/* Деталка: бейдж просмотров слева сверху (как views-counter на сайте) */
+.detail__views-badge{position:absolute;top:12px;left:12px;z-index:5;background:rgba(0,0,0,.45);border-radius:8px;padding:.2rem .6rem;color:#fff;font-size:.8rem;display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+/* Градиент-затемнялка hero: информация читается на любом фото */
+.detail__hero-overlay{background:linear-gradient(180deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.10) 34%,rgba(0,0,0,.62) 68%,rgba(0,0,0,.9) 100%);padding:84px 16px 24px}
+/* Лайк «горит» как на сайте: тёмный кружок, огненный градиент, мерцание, угли. */
+.card-like.liked,.detail__like.liked,.sheet-like.liked{background:rgba(38,30,26,.92)}
+.card-like.liked i,.detail__like.liked i,.sheet-like.liked i{color:#ff4d00;background:linear-gradient(135deg,#ff1a00 0%,#ff8a00 55%,#ffc400 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 4px rgba(255,120,30,.65));animation:fireFlicker 1.6s ease-in-out infinite}
+.card-like.liked::before,.card-like.liked::after,.detail__like.liked::before,.detail__like.liked::after,.sheet-like.liked::before,.sheet-like.liked::after{content:'';position:absolute;left:50%;bottom:55%;width:5px;height:5px;border-radius:50%;background:#ffcf7a;box-shadow:0 0 8px rgba(255,170,60,1),0 0 16px rgba(255,120,30,.9),0 0 26px rgba(255,80,0,.6);opacity:0;pointer-events:none;z-index:3}
+.card-like.liked::before,.detail__like.liked::before,.sheet-like.liked::before{--ember-x:-6px;animation:fireEmber 2.8s ease-out infinite}
+.card-like.liked::after,.detail__like.liked::after,.sheet-like.liked::after{--ember-x:7px;animation:fireEmber 2.8s ease-out 1.4s infinite}
+@keyframes fireFlicker{0%,100%{transform:scale(1) rotate(0deg)}25%{transform:scale(1.12) rotate(-3deg)}50%{transform:scale(.96) rotate(2deg)}75%{transform:scale(1.08) rotate(-1deg)}}
+@keyframes fireEmber{0%{opacity:0;transform:translate(0,0) scale(.6)}12%{opacity:.95}100%{opacity:0;transform:translate(var(--ember-x,6px),-22px) scale(.35)}}
+@media (prefers-reduced-motion:reduce){.card-like.liked i,.detail__like.liked i,.sheet-like.liked i{animation:none}.card-like.liked::before,.card-like.liked::after,.detail__like.liked::before,.detail__like.liked::after,.sheet-like.liked::before,.sheet-like.liked::after{animation:none}}
+/* Цифры календаря — Cakra; день недели подтянут к числу */
+.calendar-date__day{font-family:'Cakra','Roboto Slab',Arial,sans-serif;margin-bottom:1px}
+input::placeholder,textarea::placeholder{font-family:'Roboto Slab',Georgia,serif}
