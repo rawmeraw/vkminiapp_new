@@ -2753,41 +2753,46 @@ window.PermLiveMapDetailLoader = function(event, done){
     .catch(function(){ done(null); });
 };
 function yandexPromosHTML(c){
-  // Блок промокодов Яндекс Афиши (зеркало homepage/blocks/yandex_promocodes.html).
+  // Блок промокодов Яндекс Афиши — зеркало .po-promos на сайте: строки
+  // только с кнопкой копирования (клик по строке тоже копирует);
+  // применение — ОДНА кнопка-диплинк в строке Яндекс-оффера (см.
+  // platformOffersHTML), активируется после копирования любого кода.
   const promos = c.yandex_promocodes || [];
   if(!promos.length) return '';
   const items = promos.map((p,i)=>{
     const cond = `при заказе от ${p.min_price} руб.${p.new_only ? ' · только для новых пользователей' : ' · для всех пользователей'}`;
-    return `<div class="vk-po-promo${i?' vk-po-promo--sep':''}">`
+    return `<div class="vk-po-promo${i?' vk-po-promo--sep':''}" data-link="${esc(p.referral_link||'')}" data-ad="${esc(p.ad_marking||'')}" onclick="copyVkPromo(this.querySelector('.vk-promo-code'))">`
       + `<div class="vk-po-promo-info"><span class="vk-po-promo-discount">${esc(p.discount_text||'')}</span> `
       + `<span class="vk-po-promo-cond">${esc(cond)}</span></div>`
       + `<div class="vk-po-promo-actions">`
-      + `<button type="button" class="vk-promo-code" data-code="${esc(p.code||'')}" onclick="copyVkPromo(this)">`
+      + `<button type="button" class="vk-promo-code" data-code="${esc(p.code||'')}" onclick="event.stopPropagation();copyVkPromo(this)">`
       + `<span class="vk-promo-code-text">${esc(p.code||'')}</span> <i class="fa-solid fa-copy"></i></button>`
-      + (p.referral_link ? `<a class="vk-po-promo-go" href="${esc(p.referral_link)}" target="_blank" rel="nofollow noopener" title="Применить промокод">Использовать промокод <i class="fas fa-arrow-right"></i></a>` : '')
       + `</div>`
-      + (p.ad_marking ? `<p class="vk-po-adv" style="padding:0 .6rem .3rem">${esc(p.ad_marking)}</p>` : '')
       + `</div>`;
   }).join('');
-  const hasMarking = promos.some(p=>p.ad_marking);
-  // Внутренняя разметка для блока «Где купить билет» — зеркало
-  // .po-promos из price_history_chart.html на сайте: без жёлтой
-  // подложки, строки с разделителями внутри общего бокса.
   return `<div class="vk-po-promos">`
-    + `<p class="vk-po-note" style="margin:.2rem 0 .3rem">Промокоды Яндекс Афиши — вводить в мобильном приложении Яндекс Афиша:</p>`
+    + `<p class="vk-po-note" style="margin:.2rem 0 .3rem">Промокоды нужно вводить в мобильном приложении Яндекс Афиша:</p>`
     + items
-    + (!hasMarking && c.yandex_promo_ad_marking ? `<p class="vk-po-adv" style="padding:0 .6rem .3rem">${esc(c.yandex_promo_ad_marking)}</p>` : '')
     + `</div>`;
 }
 // «Где купить билет» — зеркало po-table из price_history_chart.html:
 // логотип + площадка + «от N руб.» + брендовая кнопка «Выбрать билеты».
+function offerBuyHTML(o, brand, hasPromos){
+  if(brand==='yandex' && hasPromos){
+    return `<a class="vk-po-buy mpromo-apply mpromo-apply--off" title="Сначала скопируйте промокод">Скопируйте промокод</a>`
+      + `<span class="vk-po-adv mpromo-detail-adv" hidden></span>`;
+  }
+  return `<a class="vk-po-buy" href="${esc(o.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Выбрать билеты <i class="fas fa-arrow-right"></i></a>`
+    + (o.adv? `<span class="vk-po-adv">${esc(o.adv)}</span>`:'');
+}
 function platformOffersHTML(c){
   const offers = (c.platform_offers||[]).filter(o=>o && o.url);
   // Промокоды Яндекс Афиши — внутри «Где купить билет», как .po-promos
   // на сайте: без отдельной жёлтой плашки.
   const promos = yandexPromosHTML(c);
+  const hasPromos = (c.yandex_promocodes||[]).length>0;
   if(!offers.length){
-    return promos ? `<div class="vk-po-box"><h3>Промокоды Яндекс Афиши</h3>${promos}</div>` : '';
+    return promos ? `<div class="vk-po-box"><h3>Промокоды Яндекс Афиши</h3>${promos}<a class="vk-po-buy mpromo-apply mpromo-apply--off" title="Сначала скопируйте промокод">Скопируйте промокод</a><span class="vk-po-adv mpromo-detail-adv" hidden></span></div>` : '';
   }
   const equal = offers.length>1 && new Set(offers.map(o=>o.price)).size<=1;
   const note = offers.length>1
@@ -2801,8 +2806,7 @@ function platformOffersHTML(c){
       + `<span class="vk-po-logo">${cardBrandLogo(brand,'')}</span>`
       + `<a class="vk-po-name" href="${esc(o.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(o.platform||o.name||'Билеты')}</a>`
       + (price? `<span class="vk-po-price">${price}</span>`:'')
-      + `<a class="vk-po-buy" href="${esc(o.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Выбрать билеты <i class="fas fa-arrow-right"></i></a>`
-      + (o.adv? `<span class="vk-po-adv">${esc(o.adv)}</span>`:'')
+      + offerBuyHTML(o, brand, hasPromos)
       + `</div>`;
   }).join('');
   return `<div class="vk-po-box"><h3>Где купить билет${offers.length>1?' ('+offers.length+')':''}</h3>`
@@ -2823,7 +2827,29 @@ window.copyVkPromo = function(btn){
     }
   });
   const label = btn.querySelector('.vk-promo-code-text');
-  const done = ()=>{ btn.classList.add('copied'); if(label) label.textContent = 'Скопировано!'; };
+  const done = ()=>{
+    btn.classList.add('copied'); if(label) label.textContent = 'Скопировано!';
+    // Одна кнопка применения (как на сайте): deeplink именно скопированного кода.
+    try{
+      const row = btn.closest('.vk-po-promo,.vk-promo-item');
+      const box = btn.closest('.vk-po-box,.vk-promo-box') || document;
+      const apply = box.querySelector('.mpromo-apply');
+      if(apply && row){
+        const link = row.getAttribute('data-link')||'';
+        if(link){
+          apply.setAttribute('href', link);
+          apply.classList.remove('mpromo-apply--off');
+          apply.removeAttribute('title');
+          apply.textContent = 'Применить промокод на Яндекс Афиша';
+        }
+        const adv = box.querySelector('.mpromo-detail-adv');
+        if(adv){
+          adv.textContent = (code ? 'Промокод ' + code + ' · ' : '') + (row.getAttribute('data-ad')||'');
+          adv.hidden = false;
+        }
+      }
+    }catch(e){}
+  };
   const execFallback = ()=>{
     const ta = document.createElement('textarea');
     ta.value = code; ta.setAttribute('readonly','');

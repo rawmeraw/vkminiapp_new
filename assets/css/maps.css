@@ -43,7 +43,7 @@ body.pl-map-fs #map {
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.97);
     color: #333;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 13px;
     font-weight: 500;
     line-height: 1;
@@ -171,7 +171,7 @@ body.pl-map-fs #map {
 .pl-map-mcal__label {
     flex: 1;
     text-align: center;
-    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.95rem;
     font-weight: 600;
     color: #222;
@@ -220,7 +220,7 @@ body.pl-map-fs #map {
 }
 
 .pl-map-mcal__wd {
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.62rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -245,7 +245,7 @@ body.pl-map-fs #map {
     border-radius: 10px;
     background: #f8f8f8;
     color: #222;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.92rem;
     font-weight: 500;
     padding: 0;
@@ -449,7 +449,7 @@ body.pl-map-fs #map {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 600;
     font-size: 12px;
     line-height: 1;
@@ -493,7 +493,7 @@ body.pl-map-fs #map {
     border-radius: 50%;
     background: linear-gradient(135deg, #e14425, #ff6b35);
     color: #fff;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 700;
     font-size: 15px;
     cursor: pointer;
@@ -536,7 +536,7 @@ body.pl-map-fs #map {
     border-radius: 16px;
     padding: 18px 18px 16px;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     text-align: left;
     z-index: 600000;
     opacity: 0;
@@ -646,7 +646,7 @@ body.pl-map-fs #map {
     border-radius: 50%;
     background: linear-gradient(135deg, #f5b301, #ffd75c);
     color: #fff;
-    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 700;
     font-size: 1.4rem;
     text-shadow: 0 1px 2px rgba(139, 90, 0, 0.35);
@@ -741,7 +741,7 @@ body.pl-map-fs #map {
 }
 
 .pl-map-balloon__tag {
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.6rem;
     font-weight: 600;
     line-height: 1;
@@ -764,7 +764,7 @@ body.pl-map-fs #map {
 
 .pl-map-balloon__place {
     margin: 6px 0 3px;
-    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 400;
     font-size: 0.8rem;
     color: #555;
@@ -776,7 +776,7 @@ body.pl-map-fs #map {
 
 .pl-map-balloon__price {
     margin: 0 0 12px;
-    font-family: 'Jost Light', 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 300;
     font-size: 0.82rem;
     color: #444;
@@ -784,7 +784,7 @@ body.pl-map-fs #map {
 
 .pl-map-balloon__views {
     margin: -8px 0 12px;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.72rem;
     color: #999;
 }
@@ -795,7 +795,7 @@ body.pl-map-fs #map {
 
 .pl-map-balloon__time {
     margin: 0 0 12px;
-    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 400;
     font-size: 0.8rem;
     color: #222;
@@ -803,7 +803,7 @@ body.pl-map-fs #map {
 
 .pl-map-balloon__free {
     margin: -6px 0 12px;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 600;
     font-size: 0.8rem;
     letter-spacing: 0.02em;
@@ -839,7 +839,7 @@ body.pl-map-fs #map {
 
 .pl-map-balloon__desc {
     margin: 0 0 12px;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.88rem;
     line-height: 1.5;
     color: #444;
@@ -874,7 +874,7 @@ body.pl-map-fs #map {
     padding: 0.8rem 1.2rem;
     border: none;
     border-radius: 12px;
-    font-family: 'Jost', sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 1rem;
     font-weight: 700;
     text-decoration: none;
@@ -986,7 +986,7 @@ body.pl-map-fs #map {
 }
 
 .pl-map-balloon .yandex-promo-box h2 {
-    font-family: 'Jost', sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 1.05rem;
     font-weight: 600;
     color: #222;
@@ -1079,7 +1079,7 @@ body.pl-map-fs #map {
     gap: 5px;
     margin-top: 16px;
     padding-bottom: 6px;
-    font-family: 'Jost Light', 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.75rem;
     color: #999;
 }
@@ -1120,7 +1120,7 @@ body.pl-map-fs #map {
     border: 1px solid #ffe7a0;
     transition: 0.2s;
     cursor: pointer;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     line-height: 1;
 }
 
@@ -1166,7 +1166,7 @@ body.pl-map-fs #map {
 
 .pl-map-balloon__cluster-addr {
     margin: 0 20px 6px 0;
-    font-family: 'Jost Light', 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 300;
     font-size: 0.78rem;
     line-height: 1.35;
@@ -1204,7 +1204,7 @@ a.pl-map-balloon__venue-avatar:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 700;
     font-size: 1.15rem;
     line-height: 1;
@@ -1268,7 +1268,7 @@ a.pl-map-balloon__venue-name:hover {
     border-radius: 999px;
     background: #f4f4f5;
     color: #333;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.8rem;
     font-weight: 500;
     line-height: 1.2;
@@ -1338,7 +1338,7 @@ a.pl-map-balloon__venue-name:hover {
 .pl-map-balloon__cluster-item {
     margin: 0;
     padding: 7px 0;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.88rem;
     line-height: 1.35;
     border-top: 1px solid rgba(0, 0, 0, 0.07);
@@ -1359,7 +1359,7 @@ a.pl-map-balloon__venue-name:hover {
 .pl-map-balloon__cluster-meta {
     display: block;
     margin-top: 2px;
-    font-family: 'Jost Light', 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 300;
     font-size: 0.82rem;
     line-height: 1.4;
@@ -1475,7 +1475,7 @@ a.pl-map-balloon__venue-name:hover {
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.97);
     color: #333;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 13px;
     font-weight: 500;
     line-height: 1;
@@ -1553,7 +1553,7 @@ a.pl-map-balloon__venue-name:hover {
     border-radius: 8px;
     background: transparent;
     color: #333;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 13px;
     font-weight: 500;
     text-align: left;
@@ -1628,7 +1628,7 @@ a.pl-map-balloon__venue-name:hover {
 }
 
 .pl-map-emotion-composer__title {
-    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 1.05rem;
     font-weight: 600;
     color: #222;
@@ -1659,7 +1659,7 @@ a.pl-map-balloon__venue-name:hover {
     border: 1px solid rgba(0, 0, 0, 0.15);
     border-radius: 10px;
     background: transparent;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     
     font-size: 16px;
     color: #222;
@@ -1682,7 +1682,7 @@ a.pl-map-balloon__venue-name:hover {
     border-radius: 10px;
     background: #f5b301;
     color: #fff;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 600;
     font-size: 0.92rem;
     cursor: pointer;
@@ -1788,8 +1788,14 @@ a.pl-map-balloon__venue-name:hover {
     }
 
     .pl-map-balloon--expanded {
+        /* Как на сайте: шторка всегда дотягивается до верха карты
+           (под хедер), без верхних скруглений. */
+        height: 100%;
         min-height: 55vh;
-        max-height: 94vh;
+        min-height: 55dvh;
+        max-height: 100%;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
         /* Нижняя панель браузера (строка URL) наезжает на шторку: добавляем
            запас, чтобы последняя строка деталей (промокоды, erid-маркировка,
            кнопки) дочитывалась над панелью. */
@@ -1960,7 +1966,7 @@ a.pl-map-balloon__venue-name:hover {
     background: #fff;
     padding: 5px 10px;
     border-radius: 999px;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.72rem;
     font-weight: 600;
     line-height: 1;
@@ -2037,7 +2043,7 @@ a.pl-map-balloon__venue-name:hover {
     visibility: hidden;
     transform: translate(-50%, -50%) scale(0.96);
     transition: opacity 0.18s ease, transform 0.2s ease, visibility 0.18s;
-    font-family: 'Jost', Arial, sans-serif;
+    font-family: 'Roboto Slab', Georgia, serif;
 }
 
 .pl-map-legend-modal--open {
@@ -2193,3 +2199,32 @@ a.pl-map-balloon__venue-name:hover {
 .pl-map-balloon{font-family:'Roboto Slab',Georgia,serif}
 .pl-map-balloon__title{font-family:'Cakra','Roboto Slab',Arial,sans-serif}
 .pl-map-mcal__label,.pl-map-mcal__day,.pl-map-mcal__wd{font-family:'Cakra','Roboto Slab',Arial,sans-serif}
+
+/* Раскрытие балуна «Подробнее» как на сайте (09.12.2026): десктоп —
+   шире в обе стороны + липкая шапка; мобильная шторка — до самого верха. */
+@media (min-width: 601px) {
+    .pl-map-balloon.pl-map-balloon--expanded {
+        width: min(560px, calc(100% - 24px));
+    }
+    .pl-map-balloon--expanded {
+        padding-top: 0;
+    }
+    .pl-map-balloon--expanded .pl-map-balloon__head {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        margin: 0 -18px 10px;
+        padding: 18px 18px 10px;
+        background: #fff;
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+    }
+}
+.pl-map-balloon.pl-map-balloon--expanded::after,
+.pl-map-balloon.pl-map-balloon--docked::after {
+    display: none;
+}
+/* Кнопка применения промокода Яндекс Афиши — жёлтая (как бренд). */
+.po-buy.po-promo-apply {
+    background: linear-gradient(135deg, #FFCC00 0%, #FFD700 100%);
+    color: #000;
+}
