@@ -114,10 +114,10 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .calendar-dates{flex:1;overflow:hidden;position:relative;min-width:0}
 .calendar-dates-inner{display:flex;gap:6px;padding:6px 2px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;width:100%;max-width:100%;box-sizing:border-box;-webkit-overflow-scrolling:touch;min-width:0}
 .calendar-dates-inner::-webkit-scrollbar{display:none}
-.calendar-date{flex:0 0 45px;width:45px;height:50px;margin:0 2px;padding:6px;border-radius:10px;background-color:rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;cursor:pointer;font-size:18px;line-height:1.1;font-family:'Roboto Slab',Georgia,serif;font-weight:500;border:0;-webkit-appearance:none;appearance:none;color:#666;-webkit-text-fill-color:#666;box-sizing:border-box}
+.calendar-date{flex:0 0 45px;width:45px;height:50px;margin:0 2px;padding:6px;border-radius:10px;background-color:rgba(0,0,0,.035);display:flex;flex-direction:column;align-items:center;cursor:pointer;font-size:18px;line-height:1.1;font-family:'Roboto Slab',Georgia,serif;font-weight:500;border:0;-webkit-appearance:none;appearance:none;color:#666;-webkit-text-fill-color:#666;box-sizing:border-box}
 /* selected — как на сайте: светлая плашка с тёмным текстом, не тёмная карточка */
 .calendar-date.selected{background:#fafafa;color:#1e1e1e !important;-webkit-text-fill-color:#1e1e1e !important;border-color:rgba(0,0,0,.12);font-weight:700}
-.calendar-date.selected .calendar-date__wd{font-size:10px;text-transform:uppercase;letter-spacing:.5px;opacity:.7;margin-top:2px;color:#666;-webkit-text-fill-color:#666;width:100%;text-align:center}
+.calendar-date.selected .calendar-date__wd{font-size:10px;text-transform:uppercase;letter-spacing:.5px;opacity:1;margin-top:0;color:#666;-webkit-text-fill-color:#666;width:100%;text-align:center}
 .calendar-date.in-range{color:#1e1e1e !important;-webkit-text-fill-color:#1e1e1e !important;font-weight:700}
 .calendar-date.has-events{box-shadow:none}
 .calendar-date__day{font-size:18px;font-weight:700;line-height:1;margin-bottom:6px;padding:2px 0;width:100%;text-align:center;color:inherit;-webkit-text-fill-color:inherit}
@@ -211,7 +211,7 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 
 /* Sliders — permlive style */
 .horizontal-slider{position:relative;padding:8px 0 12px;margin:8px 0;overflow:hidden;max-width:100%}
-.horizontal-slider .section-title{font-size:23px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
+.horizontal-slider .section-title{font-family:'Roboto Slab',Georgia,serif;font-size:24px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
 .horizontal-slider .section-title i{color:var(--red);font-size:14px}
 .horizontal-slider.top-10 .section-title i{color:#ffc107}
 .section-header-wrapper{display:flex;align-items:center;gap:8px}
@@ -699,8 +699,16 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .tl-pill--fresh{background:#fdecea;color:#d32f2f}
 .tl-pill--pricedrop{background:#eceff1;color:#455a64}
 .section-title{text-align:left}
-.promo-codes-block .section-title{font-size:23px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
+.promo-codes-block .section-title{font-family:'Roboto Slab',Georgia,serif;font-size:24px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
 /* Weekday-варианты плашек календаря (как на сайте) */
 .calendar-date.selected .calendar-date__wd{color:rgba(30,30,30,.6)!important;-webkit-text-fill-color:rgba(30,30,30,.6)!important}
 .calendar-date--weekend .calendar-date__wd{color:var(--red)!important;-webkit-text-fill-color:var(--red)!important}
 .calendar-date--empty .calendar-date__wd{color:#bbb!important;-webkit-text-fill-color:#bbb!important}
+
+/* Плашки календаря как на сайте (body.homepage): выбранная и диапазон —
+   тёмные (#222) со светлым текстом; день — Roboto Slab. */
+.calendar-date.selected,.calendar-date.in-range{background:#222!important;color:#fff!important}
+.calendar-date.selected .calendar-date__day,.calendar-date.in-range .calendar-date__day{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.calendar-date.selected .calendar-date__wd,.calendar-date.in-range .calendar-date__wd{color:rgba(255,255,255,.6)!important;-webkit-text-fill-color:rgba(255,255,255,.6)!important}
+.calendar-date.selected .calendar-date__wd.calendar-weekend,.calendar-date.in-range .calendar-date__wd.calendar-weekend{color:var(--pl-accent,#e14425)!important;-webkit-text-fill-color:var(--pl-accent,#e14425)!important}
+.calendar-date__day{font-family:'Roboto Slab',Georgia,serif}
