@@ -1968,7 +1968,8 @@ function renderPromoCodesBlock(){
       + (p.new_only ? ' · только для новых пользователей' : ' · для всех пользователей');
     return '<div class="mpromo-row" data-link="'+esc(p.referral_link||'')+'" data-ad="'+esc(p.ad_marking||'')+'">'
       + '<div class="mpromo-info"><span class="mpromo-discount">'+esc(p.discount_text||'')+'</span>'
-      + '<span class="mpromo-cond">'+esc(cond)+'</span></div>'
+      + '<span class="mpromo-cond">'+esc(cond)+'</span>'
+      + (p.ad_marking ? '<span class="mpromo-adv">'+esc(p.ad_marking)+'</span>' : '') + '</div>'
       + '<button type="button" class="mpromo-code" data-code="'+esc(p.code||'')+'"><span class="mpromo-code-text">'+esc(p.code||'')+'</span><i class="fa-solid fa-copy"></i></button>'
       + '</div>';
   }).join('');
