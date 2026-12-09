@@ -896,7 +896,8 @@ async function switchCity(slug, opts){
   renderCityDropdown();
   // выбор из хедера, оставаясь на странице городов, — подсветить новый активный
   if(state.tab==='cities'){ try{ renderCitiesPage(); }catch(e){} }
-  // как переход на главную нового города на сайте: фильтры сбрасываются
+  // Режим просмотра (таймлайн/карта/дата) сохраняем между городами.
+  const _prevMode = state.timelineMode, _prevDate = state.selectedDate, _prevRange = state.range;
   state.selectedDate=null;
   state.range=null;
   state.timelineMode=null;
@@ -915,16 +916,24 @@ async function switchCity(slug, opts){
   state.promoSlugSet=new Set();
   state.promoTotal=0;
   state.hasForYou=false;
+  state.heroRaw=[];
+  state.freeRaw=[];
+  state.searchResults=null;
   state.fullLoaded=false;
   state.upcomingTotalCache=0;
   state.detailCache={};
   state.datesWithEvents=new Set();
   state.dateCounts={};
   try{ closeDetail(false); }catch(e){}
-  renderCalendarStrip();
-  renderSliderSkeletons();
+  try{ renderCalendarStrip(); }catch(e){}
+  try{ renderSliderSkeletons(); }catch(e){}
   await loadData();
   try{ renderCalendarStrip(); applyFilter(); }catch(e){ console.warn('city paint failed', e); }
+  try{ if(state.tab==='map') refreshMapMarkers(); }catch(e){}
+  // Восстановить режим просмотра нового города (таймлайн/дата/диапазон).
+  state.selectedDate=_prevDate; state.range=_prevRange;
+  if(_prevMode){ openTimeline(_prevMode); }
+  else { try{ renderCalendarStrip(); applyFilter(); }catch(e){} }
   try{ if(state.tab==='map') refreshMapMarkers(); }catch(e){}
   const _c = cityBySlug(slug);
   toast('Город: '+(_c ? _c.name : slug));
@@ -2258,9 +2267,17 @@ function bindSliderArrows(slider){
   const right=slider.querySelector('.horizontal-slider-arrow.right');
   if(!row||!left||!right) return;
   // avoid duplicate listeners
-  row.onscroll=null;
-  function upd(){ left.classList.toggle('hidden', row.scrollLeft<=4); right.classList.toggle('hidden', row.scrollLeft+row.clientWidth >= row.scrollWidth-4); }
-  row.addEventListener('scroll', upd); upd();
+let _updQueued=false;
+  function upd(){
+    if(_updQueued) return;
+    _updQueued=true;
+    requestAnimationFrame(()=>{
+      _updQueued=false;
+      left.classList.toggle('hidden', row.scrollLeft<=4);
+      right.classList.toggle('hidden', row.scrollLeft+row.clientWidth >= row.scrollWidth-4);
+    });
+  }
+  row.onscroll=upd; upd();
   left.onclick=()=> row.scrollBy({left:-260,behavior:'smooth'});
   right.onclick=()=> row.scrollBy({left:260,behavior:'smooth'});
 }
@@ -2446,11 +2463,13 @@ function applyFilter(){
     const _norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е');
     const _toks=_norm(state.query).split(/\s+/).filter(Boolean);
     const _seen=new Set(); list=[];
-    [...(state.searchResults||[]), ...state.concerts].forEach(c=>{
-      if(!c || !c.slug || _seen.has(c.slug) || !vertPass(c)) return;
+    const _push=(c)=>{
+      if(!c || !c.slug || _seen.has(c.slug)) return;
       const _hay=_norm(c.title+' '+(c.place_name||'')+' '+((c.tags||[]).map(t=>t.name).join(' '))+' '+((c.bands||[]).map(b=>(b&&b.name)||'').join(' ')));
       if(_toks.every(t=>_hay.includes(t))){ _seen.add(c.slug); list.push(c); }
-    });
+    };
+    (state.searchResults||[]).forEach(_push);
+    (state.concerts||[]).forEach(c=>{ if(vertPass(c)) _push(c); });
     // Поиск живёт на главной в слайдере дат (как фильтр по дате),
     // а не уводит в таймлайн.
     state.timelineMode=null;
@@ -3809,8 +3828,7 @@ function wire(){
     if(_q.length<2){ state.searchResults=null; return; }
     _searchTimer=setTimeout(async ()=>{
       try{
-        const _vert = state.mapVertical && state.mapVertical!=='all' ? `&vertical=${state.mapVertical}` : '';
-        const _res = await fetchJSON(`${API_BASE}/api/concerts/?${cityQuery()}&q=${encodeURIComponent(_q)}&short=1&limit=50${_vert}`);
+        const _res = await fetchJSON(`${API_BASE}/api/concerts/?${cityQuery()}&q=${encodeURIComponent(_q)}&short=1&limit=50`);
         if(state.query.trim()!==_q) return;
         const _raw = Array.isArray(_res) ? _res : ((_res && _res.results) || []);
         state.searchResults = _raw.map(normalizeApiConcert).filter(c=>c.slug && c.date);
@@ -3818,6 +3836,7 @@ function wire(){
       }catch(err){ console.warn('search fetch failed', err); }
     }, 300);
   });
+  els.searchInput.addEventListener('change', ()=>{ const _q=state.query.trim(); if(_q.length<2) return; if(_searchTimer) clearTimeout(_searchTimer); _searchTimer=setTimeout(async ()=>{ try{ const _res = await fetchJSON(`${API_BASE}/api/concerts/?${cityQuery()}&q=${encodeURIComponent(_q)}&short=1&limit=50`); if(state.query.trim()!==_q) return; const _raw = Array.isArray(_res) ? _res : ((_res && _res.results) || []); state.searchResults = _raw.map(normalizeApiConcert).filter(c=>c.slug && c.date); applyFilter(); }catch(err){ console.warn('search fetch failed', err); } }, 300); });
   if(searchClear) searchClear.addEventListener('click', ()=>{
     els.searchInput.value='';
     state.query='';

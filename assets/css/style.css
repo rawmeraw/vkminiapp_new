@@ -732,3 +732,8 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 /* Цифры календаря — Cakra; день недели подтянут к числу */
 .calendar-date__day{font-family:'Cakra','Roboto Slab',Arial,sans-serif;margin-bottom:1px}
 input::placeholder,textarea::placeholder{font-family:'Roboto Slab',Georgia,serif}
+
+/* Hero деталки: плавный градиент-затемнялка без резкой кромки, чуть темнее */
+.detail__hero-overlay{background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.78) 26%,rgba(0,0,0,.52) 52%,rgba(0,0,0,.24) 76%,rgba(0,0,0,.04) 100%);padding:96px 16px 24px}
+/* Цифры календаря — Cakra; день недели ближе к числу */
+.calendar-date__day{font-family:'Cakra','Roboto Slab',Arial,sans-serif;margin-bottom:1px}
