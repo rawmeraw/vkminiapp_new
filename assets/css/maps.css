@@ -2204,7 +2204,14 @@ a.pl-map-balloon__venue-name:hover {
    шире в обе стороны + липкая шапка; мобильная шторка — до самого верха. */
 @media (min-width: 601px) {
     .pl-map-balloon.pl-map-balloon--expanded {
+        /* Автоподгонка в видимую область карты: центрируем по контейнеру
+           и ограничиваем высотой — окно целиком на экране при любом пине,
+           текст скроллится внутри. */
+        left: 50% !important;
+        top: 12px !important;
+        transform: translateX(-50%) !important;
         width: min(560px, calc(100% - 24px));
+        max-height: calc(100% - 24px);
     }
     .pl-map-balloon--expanded {
         padding-top: 0;
@@ -2228,3 +2235,6 @@ a.pl-map-balloon__venue-name:hover {
     background: linear-gradient(135deg, #FFCC00 0%, #FFD700 100%);
     color: #000;
 }
+
+/* Контролы карты — шрифт как на сайте (Roboto Slab). */
+.pl-map-date-btn,.pl-map-mode-dropdown__opt,.map-dropdown__opt,.vert-pill{font-family:'Roboto Slab',Georgia,serif}

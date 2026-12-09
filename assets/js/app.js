@@ -1966,7 +1966,7 @@ function renderPromoCodesBlock(){
   const html = promos.map(p=>{
     const cond = 'при заказе от ' + (p.min_price||0) + ' руб.'
       + (p.new_only ? ' · только для новых пользователей' : ' · для всех пользователей');
-    return '<div class="mpromo-row" data-link="'+esc(p.referral_link||'')+'" data-ad="'+esc(p.ad_marking||'')+'">'
+    return '<div class="mpromo-row" data-link="'+esc(p.referral_link||'')+'" data-ad="'+esc(p.ad_marking||'')+'" onclick="this.querySelector(\'.mpromo-code\').click()">'
       + '<div class="mpromo-info"><span class="mpromo-discount">'+esc(p.discount_text||'')+'</span>'
       + '<span class="mpromo-cond">'+esc(cond)+'</span>'
       + (p.ad_marking ? '<span class="mpromo-adv">'+esc(p.ad_marking)+'</span>' : '') + '</div>'
@@ -1977,7 +1977,7 @@ function renderPromoCodesBlock(){
   list._plHtml = html;
   list.innerHTML = html;
   list.querySelectorAll('.mpromo-code').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
+    btn.addEventListener('click', (e)=>{ if(e && e.stopPropagation) e.stopPropagation();
       const row = btn.closest('.mpromo-row');
       const code = btn.getAttribute('data-code')||'';
       const done = ()=>{
@@ -2342,17 +2342,22 @@ function renderTimeline(){
   // Пилюли-переключатели «как на сайте»
   const pills=document.createElement('div'); pills.className='tl-pills';
   const today=state.todayISO;
+    // Пилюли — как на сайте (_timeline_pills.html): Вся афиша, Горячие,
+  // Бесплатно, Цена снизилась, Для вас, Выходные. «Сейчас» на сайте убрана:
+  // таймлайн сам скроллится к первому предстоящему.
   const pdef=[
-    {key:'date', mode:'date', cls:'tl-pill--today', icon:'fa-solid fa-clock', label:'Сейчас', act: state.timelineMode==='date' && state.selectedDate===today,
-      onClick(){ state.selectedDate=today; state.range=null; openTimeline('date'); } },
-    {key:'weekend', mode:'weekend', cls:'tl-pill--weekend', icon:'fa-solid fa-calendar-week', label:'Выходные', act: state.timelineMode==='weekend',
-      onClick(){ state.range=null; openTimeline('weekend'); } },
     {key:'all', mode:'upcoming', cls:'tl-pill--all', icon:'fa-solid fa-list-ul', label:'Вся афиша', act: state.timelineMode==='upcoming',
       onClick(){ openTimeline('upcoming'); } },
+    {key:'fresh', mode:'onsale', cls:'tl-pill--fresh', icon:'fa-solid fa-fire', label:'Горячие', act: state.timelineMode==='onsale',
+      onClick(){ openTimeline('onsale'); } },
     {key:'free', mode:'free', cls:'tl-pill--free', icon:'fa-solid fa-gift', label:'Бесплатно', act: state.timelineMode==='free',
       onClick(){ openTimeline('free'); } },
+    {key:'pricedrop', mode:'pricedrop', cls:'tl-pill--pricedrop', icon:'fa-solid fa-arrow-trend-down', label:'Цена снизилась', act: state.timelineMode==='pricedrop',
+      onClick(){ openTimeline('pricedrop'); } },
     {key:'foryou', mode:'foryou', cls:'tl-pill--foryou', icon:'fa-solid fa-wand-magic-sparkles', label:'Для вас', act: state.timelineMode==='foryou',
       onClick(){ openTimeline('foryou'); } },
+    {key:'weekend', mode:'weekend', cls:'tl-pill--weekend', icon:'fa-solid fa-calendar-week', label:'Выходные', act: state.timelineMode==='weekend',
+      onClick(){ state.range=null; openTimeline('weekend'); } },
   ];
   if(state.timelineMode!=='search'){
     pdef.forEach(p=>{
@@ -2373,6 +2378,13 @@ function renderTimeline(){
     title.innerHTML=`<i class="fa-solid fa-calendar"></i> ${isToday? 'Сегодня': (relDayLabel(date) || fmtHeaderDate(d))}`;
     dayEl.appendChild(title);
     const events=document.createElement('div'); events.className='schedule-day-events';
+    groups[date].sort((a,b)=>{
+      const ta=startMinutes(a.time), tb=startMinutes(b.time);
+      if(ta===null && tb===null) return 0;
+      if(ta===null) return 1;
+      if(tb===null) return -1;
+      return ta-tb;
+    });
     groups[date].forEach(c=>{
       const slug=c.slug||extractSlug(c.url||'');
       const row=document.createElement('div'); row.className='schedule-event'+(isPastDay?' is-past':'');
@@ -2416,6 +2428,8 @@ function getTimelineTitle(){
   if(state.timelineMode==='promo') return 'Промокоды на билеты';
   if(state.timelineMode==='pricedrop') return 'Цена снизилась';
   if(state.timelineMode==='premiere') return state.mapVertical==='cinema' ? 'Новинки проката' : 'Премьеры недели';
+  if(state.timelineMode==='onsale') return 'Горячие новинки';
+  if(state.timelineMode==='trending') return 'Набирают популярность';
   if(state.timelineMode==='free') return 'Бесплатные концерты';
   if(state.timelineMode==='weekend') return 'Концерты на выходные';
   if(state.timelineMode==='upcoming') return 'Ближайшие события';

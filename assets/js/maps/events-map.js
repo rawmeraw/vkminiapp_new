@@ -1105,6 +1105,8 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
     function buildYandexPromosHtml(event) {
         var promos = event.yandex_promocodes;
         if (!promos || !promos.length) return '';
+        // Промокоды — только если основная кнопка балуна ведёт на Яндекс.
+        if (eventTicketBrand(event) !== 'yandex') return '';
         var hasMarking = false;
         var items = '';
         for (var i = 0; i < promos.length; i++) {
@@ -1112,7 +1114,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
             if (p.ad_marking) hasMarking = true;
             var cond = 'при заказе от ' + (p.min_price || 0) + ' руб.' +
                 (p.new_only ? ' · только для новых пользователей' : ' · для всех пользователей');
-            items += '<div class="yandex-promo-item">' +
+            items += '<div class="yandex-promo-item" onclick="copyMapPromoCode(this.querySelector(\'.yandex-promo-code\'))">' +
                 '<div class="yandex-promo-info"><span class="yandex-promo-discount">' +
                 escapeHtml(p.discount_text || '') + '</span> ' +
                 '<span class="yandex-promo-cond">' + escapeHtml(cond) + '</span></div>' +
@@ -1323,7 +1325,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         }
         var promoBtns = state.balloonEl.querySelectorAll('.yandex-promo-code');
         for (var i = 0; i < promoBtns.length; i++) {
-            promoBtns[i].addEventListener('click', function () { copyMapPromoCode(this); });
+            promoBtns[i].addEventListener('click', function (e) { if (e && e.stopPropagation) e.stopPropagation(); copyMapPromoCode(this); });
         }
     }
 

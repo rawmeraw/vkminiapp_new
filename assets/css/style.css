@@ -302,9 +302,9 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .schedule-offer--ticketland img{width:auto;height:10px}
 /* Наполняемость дат «стаканом» снизу вверх — мягкая кромка без жёсткой
    1px-полоски сверху плашек (09.12.2026: заливку вернули, сгладили край). */
-.calendar-date.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.055) calc(var(--fill,0%) - 10%),rgba(0,0,0,.03) var(--fill,0%),rgba(0,0,0,0) calc(var(--fill,0%) + 10%))}
+.calendar-date.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.05) min(var(--fill,0%),94%),rgba(0,0,0,0) min(var(--fill,0%),94%))}
 .calendar-date.selected.cal-fill,.calendar-date.in-range.cal-fill{background-image:none}
-.pl-map-mcal__day.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.055) calc(var(--fill,0%) - 10%),rgba(0,0,0,.03) var(--fill,0%),rgba(0,0,0,0) calc(var(--fill,0%) + 10%))}
+.pl-map-mcal__day.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.05) min(var(--fill,0%),94%),rgba(0,0,0,0) min(var(--fill,0%),94%))}
 /* Дисплейный шрифт Cakra — как на сайте: заголовки, названия, цифры */
 .card-title,.card-rank,.card-rating-badge,.card-rating,.section-title,.calendar-date__day,.calendar-month-label,.slider-title,.detail__title{font-family:'Cakra','Roboto Slab',Georgia,serif}
 .card-rating-badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.95);padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12);display:inline-flex;align-items:center;gap:4px}
@@ -689,8 +689,14 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .mpromo-discount{font-weight:700;font-size:14px}
 .mpromo-cond{font-size:12px;color:#888}
 .mpromo-code{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px dashed #bbb;background:#fff;font-family:'Roboto Slab',Georgia,serif;font-weight:700;font-size:13px;color:#222;cursor:pointer}
-.mpromo-code.copied{border-style:solid;border-color:#2e7d32;color:#2e7d32}
+.mpromo-code.copied{color:#fff;background:#3a3a3a;border-color:#3a3a3a;border-style:solid}
 .mpromo-cta{margin-top:12px;display:flex;flex-direction:column;gap:6px}
 .mpromo-apply{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:12px;background:linear-gradient(135deg,#FFCC00 0%,#FFD700 100%);color:#000;font-family:'Roboto Slab',Georgia,serif;font-weight:700;font-size:14px;text-decoration:none}
 .mpromo-apply--off{opacity:.55}
 .mpromo-adv{font-size:10.5px;color:#999}
+
+/* Пилюли таймлайна как на сайте + заголовки влево без иконок */
+.tl-pill--fresh{background:#fdecea;color:#d32f2f}
+.tl-pill--pricedrop{background:#eceff1;color:#455a64}
+.section-title{text-align:left}
+.promo-codes-block .section-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}

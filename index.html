@@ -23,8 +23,8 @@
   <!-- Yandex Maps JS API v3 — ключ только для vkminiapp_new -->
   <script>window.PermLiveMapSettings={apiKey:'30ae02d3-cd24-4741-849d-947b8c46c1a9'};window.PermLiveMapData={events:[],today:'',defaultDate:'',csrf:'',mapUser:{is_auth:false}};</script>
 
-  <link rel="stylesheet" href="./assets/css/style.css?v=20261208e">
-  <link rel="stylesheet" href="./assets/css/maps.css?v=20261205b">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261209f">
+  <link rel="stylesheet" href="./assets/css/maps.css?v=20261209f">
 </head>
 <body>
   <!-- Header как на сайте: заголовок + дропдаун городов + дропдаун разделов -->
@@ -97,7 +97,7 @@
         <!-- Самые ожидаемые — hero-слайдер как на сайте (hotnew-пул) -->
         <div class="horizontal-slider hero" id="slider-hero" style="display:none">
           <h2 class="section-title">
-            <a class="section-header-wrapper" id="hero-title-link" href="#"><i class="fas fa-fire"></i> Самые ожидаемые</a>
+            <a class="section-header-wrapper" id="hero-title-link" href="#">Самые ожидаемые</a>
             <a class="section-count-badge" id="hero-badge" style="display:none"></a>
           </h2>
           <div class="horizontal-slider-row" id="hero-row"></div>
@@ -108,7 +108,7 @@
         <!-- Top-10 -->
         <div class="horizontal-slider top-10" id="slider-top10">
           <h2 class="section-title">
-            <a class="section-header-wrapper" id="top10-title-link" href="#"><i class="fas fa-star"></i> <span id="top10-title-text">Топ-10 концертов</span></a>
+            <a class="section-header-wrapper" id="top10-title-link" href="#"><span id="top10-title-text">Топ-10 концертов</span></a>
             <a class="section-count-badge" id="top10-badge" style="display:none"></a>
           </h2>
           <div class="horizontal-slider-row" id="top10-row"></div>
@@ -118,7 +118,7 @@
 
         <!-- Промокоды Яндекс Афиши — блок кодов как на главной сайта -->
         <div class="promo-codes-block" id="promo-codes-block" style="display:none">
-          <h2 class="section-title"><i class="fas fa-percent"></i> Промокоды Яндекс Афиши</h2>
+          <h2 class="section-title">Промокоды Яндекс Афиши</h2>
           <p class="mpromo-note">Промокоды нужно вводить в мобильном приложении Яндекс Афиша:</p>
           <div id="promo-codes-list"></div>
           <div class="mpromo-cta">
@@ -130,7 +130,7 @@
         <!-- Цена снизилась -->
         <div class="horizontal-slider pricedrop" id="slider-pricedrop" style="display:none">
           <h2 class="section-title">
-            <a class="section-header-wrapper" id="pricedrop-title-link" href="#"><i class="fas fa-arrow-trend-down"></i> Цена снизилась</a>
+            <a class="section-header-wrapper" id="pricedrop-title-link" href="#">Цена снизилась</a>
             <a class="section-count-badge" id="pricedrop-badge" style="display:none"></a>
           </h2>
           <div class="horizontal-slider-row" id="price-drop-row"></div>
@@ -141,7 +141,7 @@
         <!-- Бесплатный вход — вкладка «Выгодно» на сайте -->
         <div class="horizontal-slider free" id="slider-free" style="display:none">
           <h2 class="section-title">
-            <a class="section-header-wrapper" id="free-title-link" href="#"><i class="fas fa-ticket"></i> Бесплатный вход</a>
+            <a class="section-header-wrapper" id="free-title-link" href="#">Бесплатный вход</a>
             <a class="section-count-badge" id="free-badge" style="display:none"></a>
           </h2>
           <div class="horizontal-slider-row" id="free-row"></div>
@@ -152,7 +152,7 @@
         <!-- Для вас (VK рекомендации) — только если есть -->
         <div class="horizontal-slider foryou" id="slider-foryou" style="display:none">
           <h2 class="section-title">
-            <a class="section-header-wrapper" id="foryou-title-link" href="#"><i class="fa-solid fa-heart"></i> Рекомендации для вас</a>
+            <a class="section-header-wrapper" id="foryou-title-link" href="#">Рекомендации для вас</a>
             <a class="section-count-badge" id="foryou-badge" style="display:none"></a>
           </h2>
           <div class="horizontal-slider-row" id="foryou-row"></div>
@@ -163,7 +163,7 @@
         <!-- Набирают популярность — как на сайте (просмотры) -->
         <div class="horizontal-slider trending" id="slider-trending" style="display:none">
           <h2 class="section-title">
-            <a class="section-header-wrapper" id="trending-title-link" href="#"><i class="fas fa-arrow-trend-up"></i> Набирают популярность</a>
+            <a class="section-header-wrapper" id="trending-title-link" href="#">Набирают популярность</a>
             <a class="section-count-badge" id="trending-badge" style="display:none"></a>
           </h2>
           <div class="horizontal-slider-row" id="trending-row"></div>
@@ -174,7 +174,7 @@
         <!-- Ближайшие -->
         <div class="horizontal-slider upcoming" id="slider-upcoming">
           <h2 class="section-title">
-            <a class="section-header-wrapper" id="upcoming-title-link" href="#"><i class="fas fa-calendar"></i> Ближайшие события</a>
+            <a class="section-header-wrapper" id="upcoming-title-link" href="#">Ближайшие события</a>
             <a class="section-count-badge" id="upcoming-badge" style="display:none"></a>
           </h2>
           <div class="horizontal-slider-row" id="upcoming-row"></div>
@@ -196,7 +196,7 @@
         <!-- Концерты с промокодами -->
         <div class="horizontal-slider promo" id="slider-promo" style="display:none">
           <h2 class="section-title">
-            <a class="section-header-wrapper" id="promo-title-link" href="#"><i class="fa-solid fa-percent"></i> Промокоды на билеты</a>
+            <a class="section-header-wrapper" id="promo-title-link" href="#">Промокоды на билеты</a>
             <a class="section-count-badge" id="promo-badge" style="display:none"></a>
           </h2>
           <div class="horizontal-slider-row" id="promo-row"></div>
@@ -207,7 +207,7 @@
         <!-- Дата / диапазон — показывается только при выборе даты -->
         <div class="horizontal-slider withdate" id="slider-date" style="display:none">
           <h2 class="section-title">
-            <a class="section-header-wrapper" id="date-title-link" href="#"><i class="fas fa-calendar"></i> <span id="date-title-text"></span></a>
+            <a class="section-header-wrapper" id="date-title-link" href="#"><span id="date-title-text"></span></a>
             <a class="section-count-badge" id="date-badge" style="display:none"></a>
           </h2>
           <div class="horizontal-slider-row" id="date-row"></div>
@@ -319,8 +319,8 @@
   <!-- Toast -->
   <div id="toast" class="pl-toast"></div>
 
-  <script src="./assets/js/maps/map-core.js?v=20260910" defer></script>
-  <script src="./assets/js/maps/events-map.js?v=20261206" defer></script>
-  <script type="module" src="./assets/js/app.js?v=20261208d"></script>
+  <script src="./assets/js/maps/map-core.js?v=20261209f" defer></script>
+  <script src="./assets/js/maps/events-map.js?v=20261209f" defer></script>
+  <script type="module" src="./assets/js/app.js?v=20261209f"></script>
 </body>
 </html>
