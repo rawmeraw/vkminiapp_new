@@ -737,3 +737,6 @@ input::placeholder,textarea::placeholder{font-family:'Roboto Slab',Georgia,serif
 .detail__hero-overlay{background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.78) 26%,rgba(0,0,0,.52) 52%,rgba(0,0,0,.24) 76%,rgba(0,0,0,.04) 100%);padding:96px 16px 24px}
 /* Цифры календаря — Cakra; день недели ближе к числу */
 .calendar-date__day{font-family:'Cakra','Roboto Slab',Arial,sans-serif;margin-bottom:1px}
+
+/* Во время поиска вертикальная плашка не закрывает результаты. */
+body.pl-searching .vert-bar{display:none!important}

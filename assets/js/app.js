@@ -987,7 +987,16 @@ function groupCities(list){
 async function pickCity(slug){
   slug = (slug || '').toLowerCase();
   if(!cityBySlug(slug)) slug = 'perm';
-  if(slug !== state.city) await switchCity(slug);
+  if(slug !== state.city){
+    const _prevTab = state.tab, _prevMode = state.timelineMode;
+    await switchCity(slug);
+    // Сохранить прежний режим просмотра (карта/таймлайн), не сваливаться в ленту.
+    if(_prevTab==='map'){ switchTab('map', true); try{ refreshMapMarkers(); }catch(e){} }
+    else if(_prevMode){ openTimeline(_prevMode); }
+    else if(_prevTab==='feed'){ switchTab('feed', true); }
+    else { goHome(); }
+    return;
+  }
   goHome();
 }
 
@@ -2458,6 +2467,7 @@ function getTimelineTitle(){
 
 function applyFilter(){
   const q=state.query.trim().toLowerCase();
+  document.body.classList.toggle('pl-searching', !!q);
   let list=[];
   if(q){
     const _norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е');
@@ -2470,9 +2480,12 @@ function applyFilter(){
     };
     (state.searchResults||[]).forEach(_push);
     (state.concerts||[]).forEach(c=>{ if(vertPass(c)) _push(c); });
+    // Поиск + дата/диапазон одновременно: выдача сужается по выбранной дате.
+    if(state.range) list=list.filter(c=>c.date>=state.range.start && c.date<=state.range.end);
+    else if(state.selectedDate) list=list.filter(c=>c.date===state.selectedDate);
     // Поиск живёт на главной в слайдере дат (как фильтр по дате),
-    // а не уводит в таймлайн.
-    state.timelineMode=null;
+    // а не уводит в таймлайн (режим 'search' в TG не трогаем).
+    if(state.timelineMode!=='search') state.timelineMode=null;
   } else if(state.timelineMode==='top10'){
     list = [...state.top10Pool].slice(0,80);
   } else if(state.timelineMode==='foryou'){
