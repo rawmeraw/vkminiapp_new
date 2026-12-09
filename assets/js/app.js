@@ -2443,7 +2443,14 @@ function applyFilter(){
   const q=state.query.trim().toLowerCase();
   let list=[];
   if(q){
-    list = state.concerts.filter(c=> (c.title+c.place_name+(c.tags?.map(t=>t.name).join(' ')||'')).toLowerCase().includes(q));
+    const _norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е');
+    const _toks=_norm(state.query).split(/\s+/).filter(Boolean);
+    const _seen=new Set(); list=[];
+    [...(state.searchResults||[]), ...state.concerts].forEach(c=>{
+      if(!c || !c.slug || _seen.has(c.slug) || !vertPass(c)) return;
+      const _hay=_norm(c.title+' '+(c.place_name||'')+' '+((c.tags||[]).map(t=>t.name).join(' '))+' '+((c.bands||[]).map(b=>(b&&b.name)||'').join(' ')));
+      if(_toks.every(t=>_hay.includes(t))){ _seen.add(c.slug); list.push(c); }
+    });
     // Поиск живёт на главной в слайдере дат (как фильтр по дате),
     // а не уводит в таймлайн.
     state.timelineMode=null;
@@ -3792,14 +3799,29 @@ function wire(){
   if(btnPropose) btnPropose.addEventListener('click',()=>switchTab('add'));
   const searchClear=$('#search-clear');
   const updateSearchClear=()=>{ if(searchClear) searchClear.style.display = els.searchInput.value ? '' : 'none'; };
+  let _searchTimer=null;
   els.searchInput.addEventListener('input', e=>{
     state.query=e.target.value;
     updateSearchClear();
     applyFilter();
+    const _q=state.query.trim();
+    if(_searchTimer) clearTimeout(_searchTimer);
+    if(_q.length<2){ state.searchResults=null; return; }
+    _searchTimer=setTimeout(async ()=>{
+      try{
+        const _vert = state.mapVertical && state.mapVertical!=='all' ? `&vertical=${state.mapVertical}` : '';
+        const _res = await fetchJSON(`${API_BASE}/api/concerts/?${cityQuery()}&q=${encodeURIComponent(_q)}&short=1&limit=50${_vert}`);
+        if(state.query.trim()!==_q) return;
+        const _raw = Array.isArray(_res) ? _res : ((_res && _res.results) || []);
+        state.searchResults = _raw.map(normalizeApiConcert).filter(c=>c.slug && c.date);
+        applyFilter();
+      }catch(err){ console.warn('search fetch failed', err); }
+    }, 300);
   });
   if(searchClear) searchClear.addEventListener('click', ()=>{
     els.searchInput.value='';
     state.query='';
+    state.searchResults=null;
     updateSearchClear();
     applyFilter();
     try{ els.searchInput.focus({preventScroll:true}); }catch(e){ els.searchInput.focus(); }
