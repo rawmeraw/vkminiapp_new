@@ -712,3 +712,6 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .calendar-date.selected .calendar-date__wd,.calendar-date.in-range .calendar-date__wd{color:rgba(255,255,255,.6)!important;-webkit-text-fill-color:rgba(255,255,255,.6)!important}
 .calendar-date.selected .calendar-date__wd.calendar-weekend,.calendar-date.in-range .calendar-date__wd.calendar-weekend{color:var(--pl-accent,#e14425)!important;-webkit-text-fill-color:var(--pl-accent,#e14425)!important}
 .calendar-date__day{font-family:'Roboto Slab',Georgia,serif}
+
+/* День недели в плашках ленты — Cakra (как заголовки календаря). */
+.calendar-date__wd{font-family:'Cakra','Roboto Slab',Arial,sans-serif}
