@@ -211,7 +211,7 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 
 /* Sliders — permlive style */
 .horizontal-slider{position:relative;padding:8px 0 12px;margin:8px 0;overflow:hidden;max-width:100%}
-.horizontal-slider .section-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
+.horizontal-slider .section-title{font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
 .horizontal-slider .section-title i{color:var(--red);font-size:14px}
 .horizontal-slider.top-10 .section-title i{color:#ffc107}
 .section-header-wrapper{display:flex;align-items:center;gap:8px}
@@ -302,9 +302,9 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .schedule-offer--ticketland img{width:auto;height:10px}
 /* Наполняемость дат «стаканом» снизу вверх — мягкая кромка без жёсткой
    1px-полоски сверху плашек (09.12.2026: заливку вернули, сгладили край). */
-.calendar-date.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.05) min(var(--fill,0%),94%),rgba(0,0,0,0) min(var(--fill,0%),94%))}
+.calendar-date.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.03) var(--fill,0%),rgba(0,0,0,0) var(--fill,0%))}
 .calendar-date.selected.cal-fill,.calendar-date.in-range.cal-fill{background-image:none}
-.pl-map-mcal__day.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.05) min(var(--fill,0%),94%),rgba(0,0,0,0) min(var(--fill,0%),94%))}
+.pl-map-mcal__day.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.03) var(--fill,0%),rgba(0,0,0,0) var(--fill,0%))}
 /* Дисплейный шрифт Cakra — как на сайте: заголовки, названия, цифры */
 .card-title,.card-rank,.card-rating-badge,.card-rating,.section-title,.calendar-date__day,.calendar-month-label,.slider-title,.detail__title{font-family:'Cakra','Roboto Slab',Georgia,serif}
 .card-rating-badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.95);padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12);display:inline-flex;align-items:center;gap:4px}
@@ -699,4 +699,4 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .tl-pill--fresh{background:#fdecea;color:#d32f2f}
 .tl-pill--pricedrop{background:#eceff1;color:#455a64}
 .section-title{text-align:left}
-.promo-codes-block .section-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
+.promo-codes-block .section-title{font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
