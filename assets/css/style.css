@@ -114,7 +114,7 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .calendar-dates{flex:1;overflow:hidden;position:relative;min-width:0}
 .calendar-dates-inner{display:flex;gap:6px;padding:6px 2px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;width:100%;max-width:100%;box-sizing:border-box;-webkit-overflow-scrolling:touch;min-width:0}
 .calendar-dates-inner::-webkit-scrollbar{display:none}
-.calendar-date{flex:0 0 45px;width:45px;height:50px;margin:0 2px;padding:6px;border-radius:10px;background-color:rgba(0,0,0,.035);display:flex;flex-direction:column;align-items:center;cursor:pointer;font-size:18px;line-height:1.1;font-family:'Roboto Slab',Georgia,serif;font-weight:500;border:0;-webkit-appearance:none;appearance:none;color:#666;-webkit-text-fill-color:#666;box-sizing:border-box}
+.calendar-date{flex:0 0 45px;width:45px;height:50px;margin:0 2px;padding:6px;border-radius:10px;background-color:#f8f8f8;display:flex;flex-direction:column;align-items:center;cursor:pointer;font-size:18px;line-height:1.1;font-family:'Roboto Slab',Georgia,serif;font-weight:500;border:0;-webkit-appearance:none;appearance:none;color:#222;-webkit-text-fill-color:#222;box-sizing:border-box}
 /* selected — как на сайте: светлая плашка с тёмным текстом, не тёмная карточка */
 .calendar-date.selected{background:#fafafa;color:#1e1e1e !important;-webkit-text-fill-color:#1e1e1e !important;border-color:rgba(0,0,0,.12);font-weight:700}
 .calendar-date.selected .calendar-date__wd{font-size:10px;text-transform:uppercase;letter-spacing:.5px;opacity:1;margin-top:0;color:#666;-webkit-text-fill-color:#666;width:100%;text-align:center}
@@ -302,9 +302,9 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .schedule-offer--ticketland img{width:auto;height:10px}
 /* Наполняемость дат «стаканом» снизу вверх, резкий стоп как на сайте;
    no-repeat + padding-box убивают полоску градиента у верхнего края. */
-.calendar-date.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.02) var(--fill,0%),rgba(0,0,0,0) var(--fill,0%));background-repeat:no-repeat;background-size:100% 100%;background-clip:padding-box}
+.calendar-date.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.03) var(--fill,0%),rgba(0,0,0,0) var(--fill,0%));background-repeat:no-repeat;background-size:100% 100%;background-clip:padding-box}
 .calendar-date.selected.cal-fill,.calendar-date.in-range.cal-fill{background-image:none}
-.pl-map-mcal__day.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.02) var(--fill,0%),rgba(0,0,0,0) var(--fill,0%));background-repeat:no-repeat;background-size:100% 100%;background-clip:padding-box}
+.pl-map-mcal__day.cal-fill{background-image:linear-gradient(to top,rgba(0,0,0,.03) var(--fill,0%),rgba(0,0,0,0) var(--fill,0%));background-repeat:no-repeat;background-size:100% 100%;background-clip:padding-box}
 /* Дисплейный шрифт Cakra — как на сайте: заголовки, названия, цифры */
 .card-title,.card-rank,.card-rating-badge,.card-rating,.section-title,.calendar-date__day,.calendar-month-label,.slider-title,.detail__title{font-family:'Cakra','Roboto Slab',Georgia,serif}
 .card-rating-badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.95);padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12);display:inline-flex;align-items:center;gap:4px}

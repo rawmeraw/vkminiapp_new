@@ -2023,7 +2023,7 @@ function renderSliders(){
     let title='';
     let total=0;
     if(state.query.trim()){
-      list = state.concerts.filter(c=> (c.title+c.place_name+(c.tags?.map(t=>t.name).join(' ')||'')).toLowerCase().includes(state.query.trim().toLowerCase()));
+      list = state.filtered || [];
       title=`Поиск «${state.query.trim()}»`;
       total=list.length;
     } else if(state.range){
