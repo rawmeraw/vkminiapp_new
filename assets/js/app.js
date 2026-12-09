@@ -1543,7 +1543,7 @@ function normalizeApiEvent(e){
   const img = e.image || e.main_image || '';
   return {
     id:e.id||Math.floor(Math.random()*1e6), title:e.title, slug, date:e.date, time:(e.time||'19:00').slice(0,5),
-    place:{name:placeName, coordinates: (e.coordinates? e.coordinates.join(',') : cityCenterStr()), address:e.address||''}, place_name:placeName,
+    place:{name:placeName, coordinates: (Array.isArray(e.coordinates) && e.coordinates.length>=2 ? `${e.coordinates[1]},${e.coordinates[0]}` : (typeof e.coordinates==='string' && e.coordinates ? e.coordinates : cityCenterStr())), address:e.address||''}, place_name:placeName,
     bg_color:bg, main_image:img, price:normalizePrice(e.price), cached_rating:String(e.rating||'4.0'), display_rating:String(e.rating||'4.0'),
     is_paid:!!e.paid, tickets:e.tickets||'', tags:e.tags||[], description:e.description||'',
     description_html: e.description_html||'',
