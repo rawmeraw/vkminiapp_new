@@ -1451,15 +1451,33 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         var cw = state.mapEl.clientWidth;
         var xClamped = Math.max(bw / 2 + 8, Math.min(x, cw - bw / 2 - 8));
         state.balloonEl.style.left = Math.round(xClamped) + 'px';
-        var above = y - bh - 12 >= 8;
-        if (above) {
+        var _mapRect2 = state.mapEl.getBoundingClientRect();
+        var _ch2 = state.mapEl.clientHeight;
+        var _visTop = Math.max(0, -_mapRect2.top);
+        var _visBottom = Math.min(_ch2, (window.innerHeight || _ch2) - _mapRect2.top);
+        var aboveFits = (y - bh - 12) >= _visTop + 8;
+        var belowFits = (y + 44 + bh) <= _visBottom - 8;
+        state.balloonEl.style.maxHeight = '';
+        state.balloonEl.style.overflowY = '';
+        state.balloonEl.classList.remove('pl-map-balloon--docked');
+        if (aboveFits) {
             state.balloonEl.style.top = Math.round(y - 12) + 'px';
             state.balloonEl.style.transform = 'translate(-50%, -100%)';
             state.balloonEl.classList.remove('pl-map-balloon--below');
-        } else {
+        } else if (belowFits) {
             state.balloonEl.style.top = Math.round(y + 44) + 'px';
             state.balloonEl.style.transform = 'translate(-50%, 0)';
             state.balloonEl.classList.add('pl-map-balloon--below');
+        } else {
+            // Не влезает ни сверху, ни снизу — шторка на всю видимую
+            // высоту (как развёрнутая): свёрнутый состав виден целиком.
+            var _stripH = Math.max(120, _visBottom - _visTop - 16);
+            state.balloonEl.style.maxHeight = _stripH + 'px';
+            state.balloonEl.style.overflowY = 'auto';
+            state.balloonEl.style.top = Math.round(_visTop + 8) + 'px';
+            state.balloonEl.style.transform = 'translate(-50%, 0)';
+            state.balloonEl.classList.remove('pl-map-balloon--below');
+            state.balloonEl.classList.add('pl-map-balloon--docked');
         }
         state.balloonEl.classList.add('pl-map-balloon--anchored');
     }
