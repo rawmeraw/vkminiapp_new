@@ -1909,7 +1909,8 @@ function cardHTML(c, opts={}){
 
 const CARD_BRAND_LOGO = {
   mts:'mts.webp', yandex:'yandex_afisha.svg', afisha:'afisha.svg',
-  kassir:'kassir.svg', ticketland:'ticketland.svg', qtickets:'qtickets.svg'
+  kassir:'kassir.svg', ticketland:'ticketland.svg', qtickets:'qtickets.svg',
+  tbank:'tbank.svg'
 };
 function cardBrandLogo(brand, cls){
   const f = CARD_BRAND_LOGO[brand];
@@ -2744,6 +2745,8 @@ function ticketVendor(url){
   const m = /erid=([^&\s]+)/.exec(u);
   // afisha.ru/yyczo.com (Admitad) — до yandex-эвристики: их erid=5jtCe...
   // тоже начинается с цифры и иначе ловился бы правилом «erid на цифру».
+  // Т-Афиша — до yandex-эвристики: erid=2Ranyo... тоже с цифры.
+  if(u.includes('tbank-online.com')) return 'tbank';
   if(u.includes('afisha.ru') || u.includes('yyczo.com')) return 'afisha';
   // KASSIR (vxrlm/kassir.ru) — до yandex-эвристики: erid=25H8... с цифры.
   if(u.includes('vxrlm.com') || u.includes('kassir.ru')) return 'kassir';
@@ -2776,6 +2779,7 @@ function ticketBtnHTML(tickets, price, vendor, cid, offers){
   else if(v==='ticketland') html = `<a class="detail-ticket detail-ticket--ticketland" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/ticketland.svg" alt="Ticketland"><span>${label}</span></a>`;
   else if(v==='afisha') html = `<a class="detail-ticket detail-ticket--afisha" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/afisha.svg" alt="Афиша"><span>${label}</span></a>`;
   else if(v==='kassir') html = `<a class="detail-ticket detail-ticket--kassir" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/kassir.svg" alt="KASSIR.RU"><span>${label}</span></a>`;
+  else if(v==='tbank') html = `<a class="detail-ticket detail-ticket--tbank" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/tbank.svg" alt="Т-Афиша"><span>${label}</span></a>`;
   else if(v==='qtickets') html = `<a class="detail-ticket detail-ticket--qtickets" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/qtickets.svg" alt="Qtickets"><span>${label}</span></a>`;
   else html = `<a class="detail-ticket" href="${esc(tickets)}" target="_blank" rel="noopener"><i class="fas fa-ticket"></i><span>${label}</span></a>`;
   // Атрибуты для глобального пинга кликов (см. слушатель ниже).

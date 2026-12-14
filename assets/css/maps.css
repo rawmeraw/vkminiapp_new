@@ -878,6 +878,7 @@ body.pl-map-fs #map {
     font-size: 1rem;
     font-weight: 700;
     text-decoration: none;
+    white-space: nowrap;
     color: #fff;
     background: linear-gradient(135deg, #e14425 0%, #ff6b4a 100%);
     box-shadow: 0 4px 15px rgba(225, 68, 37, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -930,6 +931,21 @@ body.pl-map-fs #map {
 .pl-map-balloon__ticket--yandex span,
 .pl-map-balloon__ticket--yandex i {
     color: #000;
+}
+
+.pl-map-balloon__ticket--tbank {
+    background: #FFDD2D;
+    color: #222;
+    box-shadow: 0 4px 15px rgba(255, 221, 45, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.pl-map-balloon__ticket--tbank img {
+    filter: none;
+}
+
+.pl-map-balloon__ticket--tbank span,
+.pl-map-balloon__ticket--tbank i {
+    color: #222;
 }
 
 .pl-map-balloon__ticket--afisha {

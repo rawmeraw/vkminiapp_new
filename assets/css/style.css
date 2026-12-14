@@ -275,6 +275,9 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .card-buy-chip--ticketland .card-buy-chip-logo{height:13px;width:auto}
 .card-buy-chip--yandex{background:linear-gradient(135deg,#FFCC00 0%,#FFD700 100%) !important;color:#000 !important;box-shadow:0 4px 15px rgba(255,204,0,.4),0 0 22px rgba(255,204,0,.4),inset 0 1px 0 rgba(255,255,255,.3) !important}
 .card-buy-chip--yandex i{color:#000 !important}
+.card-buy-chip--tbank{background:#FFDD2D !important;color:#222 !important;box-shadow:0 4px 15px rgba(255,221,45,.45),0 0 22px rgba(255,221,45,.45),inset 0 1px 0 rgba(255,255,255,.3) !important}
+.card-buy-chip--tbank i{color:#222 !important}
+.card-buy-chip--tbank:hover{color:#222 !important;background:#FFDD2D !important;box-shadow:0 8px 25px rgba(255,221,45,.6),0 0 40px rgba(255,221,45,.65),inset 0 1px 0 rgba(255,255,255,.5) !important}
 .card-buy-chip--afisha{background:#B0154F !important;box-shadow:0 4px 15px rgba(176,21,79,.4),0 0 22px rgba(176,21,79,.4),inset 0 1px 0 rgba(255,255,255,.2) !important}
 .card-buy-chip--kassir{background:linear-gradient(135deg,#141920 0%,#2b3245 100%) !important;box-shadow:0 4px 15px rgba(20,25,32,.45),0 0 22px rgba(255,197,0,.4),inset 0 1px 0 rgba(255,255,255,.15) !important}
 .card-buy-chip--qtickets{background:linear-gradient(135deg,#0f172a 0%,#115e59 100%) !important;color:#fff !important;box-shadow:0 4px 15px rgba(15,23,42,.45),0 0 22px rgba(59,217,204,.4),inset 0 1px 0 rgba(255,255,255,.15) !important}
@@ -527,7 +530,7 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .detail-tag[data-type="pop"][data-index="3"]{background:hsla(195,65%,87%,.7)}
 /* Кнопка покупки на деталке — зеркало site .concert-ticket-btn
    (post-detail-extracted.css): Roboto Slab, крупная, свечение бренда. */
-.detail-ticket{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:14px 26px;border-radius:12px;background:linear-gradient(135deg,#e14425,#ff6b4a);color:#fff;font-family:'Roboto Slab',Georgia,serif;font-weight:700;font-size:16px;box-shadow:0 4px 15px rgba(225,68,37,.4),0 0 20px rgba(225,68,37,.3),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .2s ease,box-shadow .2s ease;text-decoration:none}
+.detail-ticket{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;margin-top:12px;padding:14px 26px;border-radius:12px;background:linear-gradient(135deg,#e14425,#ff6b4a);color:#fff;font-family:'Roboto Slab',Georgia,serif;font-weight:700;font-size:16px;box-shadow:0 4px 15px rgba(225,68,37,.4),0 0 20px rgba(225,68,37,.3),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .2s ease,box-shadow .2s ease;text-decoration:none}
 .detail-ticket:hover{transform:translateY(-2px);color:#fff}
 .detail-ticket:active{transform:translateY(0)}
 .detail-ticket i{font-size:17px;color:#fff}
@@ -535,6 +538,9 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .detail-ticket--yandex{background:linear-gradient(135deg,#FFCC00 0%,#FFD700 100%);color:#000;box-shadow:0 4px 15px rgba(255,204,0,.4),0 0 22px rgba(255,204,0,.4),inset 0 1px 0 rgba(255,255,255,.3)}
 .detail-ticket--yandex:hover{background:linear-gradient(135deg,#FFD700 0%,#FFCC00 100%);color:#000;box-shadow:0 8px 25px rgba(255,204,0,.6),0 0 40px rgba(255,204,0,.7),inset 0 1px 0 rgba(255,255,255,.5)}
 .detail-ticket--yandex i,.detail-ticket--yandex span{color:#000}
+.detail-ticket--tbank{background:#FFDD2D;color:#222;box-shadow:0 4px 15px rgba(255,221,45,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.detail-ticket--tbank:hover{background:#FFDD2D;color:#222}
+.detail-ticket--tbank i,.detail-ticket--tbank span{color:#222}
 .detail-ticket--mts{background:linear-gradient(135deg,#e30611 0%,#ff1f2a 100%);color:#fff;box-shadow:0 4px 15px rgba(227,6,17,.4),0 0 22px rgba(227,6,17,.4),inset 0 1px 0 rgba(255,255,255,.2)}
 .detail-ticket--mts:hover{background:linear-gradient(135deg,#ff1f2a 0%,#e30611 100%);color:#fff;box-shadow:0 8px 25px rgba(227,6,17,.6),0 0 40px rgba(227,6,17,.7),inset 0 1px 0 rgba(255,255,255,.4)}
 .detail-ticket--mts img{filter:brightness(0) invert(1)}
@@ -615,6 +621,8 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .vk-po-row[data-brand="ticketland"] .vk-po-buy:hover{background:#e8e8ea;color:#111 !important}
 .vk-po-row[data-brand="kassir"] .vk-po-buy{background:linear-gradient(135deg,#141920 0%,#2b3245 100%)}
 .vk-po-row[data-brand="qtickets"] .vk-po-buy{background:linear-gradient(135deg,#0f172a 0%,#115e59 100%)}
+.vk-po-row[data-brand="tbank"] .vk-po-buy{background:#FFDD2D;color:#222 !important}
+.vk-po-row[data-brand="tbank"] .vk-po-buy:hover{background:#FFDD2D;color:#222 !important}
 /* «Другие сеансы» на деталке — зеркало other-sessions на сайте */
 .detail__sessions{margin-top:16px}
 .detail__sessions>h3{font-size:16px;margin:0 0 8px}

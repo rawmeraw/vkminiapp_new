@@ -1054,6 +1054,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         afisha: { cls: 'afisha', logo: 'afisha.svg', alt: 'Афиша' },
         kassir: { cls: 'kassir', logo: 'kassir.svg', alt: 'KASSIR.RU' },
         qtickets: { cls: 'qtickets', logo: 'qtickets.svg', alt: 'Qtickets' },
+        tbank: { cls: 'tbank', logo: 'tbank.svg', alt: 'Т-Афиша' },
         ticketland: { cls: 'ticketland', logo: 'ticketland.svg', alt: 'Ticketland' },
         mts: { cls: 'mts', logo: 'mts.webp', alt: 'MTS Live' }
     };
@@ -1081,6 +1082,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
             var dm = /[?&]dl=([^&]+)/.exec(u);
             if (dm) target = decodeURIComponent(dm[1]).split('?')[0].split('#')[0];
         } catch (e) {}
+        if (u.indexOf('tbank-online.com') !== -1) return 'tbank';
         if (target.indexOf('afisha.ru') !== -1 || target.indexOf('yyczo.com') !== -1) return 'afisha';
         // KASSIR (vxrlm/kassir.ru) — до yandex-эвристики: erid=25H8... с цифры.
         if (u.indexOf('vxrlm.com') !== -1 || u.indexOf('kassir.ru') !== -1) return 'kassir';
