@@ -2104,7 +2104,7 @@ function renderSliders(){
         renderSlider(els.sliderPremiere, els.premiereRow, state.premierePool, state.premierePool.length, 'premiere', pTitle);
         if(els.premiereTitleLink) els.premiereTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('premiere')};
         if(els.premiereBadge){
-          if(state.premierePool.length>10){ els.premiereBadge.textContent=`Смотреть все ${state.premierePool.length}`; els.premiereBadge.style.display='inline-flex'; els.premiereBadge.onclick=(e)=>{e.preventDefault(); openTimeline('premiere')}; }
+          if(state.premierePool.length>10){ els.premiereBadge.textContent=`Всего ${state.premierePool.length}`; els.premiereBadge.style.display='inline-flex'; els.premiereBadge.onclick=(e)=>{e.preventDefault(); openTimeline('premiere')}; }
           else els.premiereBadge.style.display='none';
         }
       }
@@ -2119,7 +2119,7 @@ function renderSliders(){
         renderSlider(els.sliderHero, els.heroRow, heroList, heroList.length, 'hero', 'Самые ожидаемые');
         if(els.heroTitleLink) els.heroTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('onsale')};
         if(els.heroBadge){
-          if(heroList.length>10){ els.heroBadge.textContent=`Смотреть все ${heroList.length}`; els.heroBadge.style.display='inline-flex'; els.heroBadge.onclick=(e)=>{e.preventDefault(); openTimeline('onsale')}; }
+          if(heroList.length>10){ els.heroBadge.textContent=`Всего ${heroList.length}`; els.heroBadge.style.display='inline-flex'; els.heroBadge.onclick=(e)=>{e.preventDefault(); openTimeline('onsale')}; }
           else els.heroBadge.style.display='none';
         }
       }
@@ -2153,7 +2153,7 @@ function renderSliders(){
         renderSlider(els.sliderForyou, els.foryouRow, state.forYouPool, state.forYouPool.length, 'foryou', 'Рекомендации для вас');
         if(els.foryouTitleLink) els.foryouTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('foryou')};
         if(els.foryouBadge){
-          if(state.forYouPool.length>10){ els.foryouBadge.textContent=`Смотреть все ${state.forYouPool.length}`; els.foryouBadge.style.display='inline-flex'; els.foryouBadge.onclick=(e)=>{e.preventDefault(); openTimeline('foryou')}; }
+          if(state.forYouPool.length>10){ els.foryouBadge.textContent=`Всего ${state.forYouPool.length}`; els.foryouBadge.style.display='inline-flex'; els.foryouBadge.onclick=(e)=>{e.preventDefault(); openTimeline('foryou')}; }
           else els.foryouBadge.style.display='none';
         }
       }
@@ -2166,7 +2166,7 @@ function renderSliders(){
         renderSlider(els.sliderPromo, els.promoRow, state.promoPool, state.promoTotal, 'promo', 'Промокоды на билеты');
         if(els.promoTitleLink) els.promoTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('promo')};
         if(els.promoBadge){
-          if(state.promoTotal>10){ els.promoBadge.textContent=`Смотреть все ${state.promoTotal}`; els.promoBadge.style.display='inline-flex'; els.promoBadge.onclick=(e)=>{e.preventDefault(); openTimeline('promo')}; }
+          if(state.promoTotal>10){ els.promoBadge.textContent=`Всего ${state.promoTotal}`; els.promoBadge.style.display='inline-flex'; els.promoBadge.onclick=(e)=>{e.preventDefault(); openTimeline('promo')}; }
           else els.promoBadge.style.display='none';
         }
       }
@@ -2179,7 +2179,7 @@ function renderSliders(){
         renderSlider(els.sliderPriceDrop, els.priceDropRow, state.priceDropPool, state.priceDropTotal, 'pricedrop', 'Цена снизилась');
         if(els.priceDropTitleLink) els.priceDropTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('pricedrop')};
         if(els.priceDropBadge){
-          if(state.priceDropTotal>10){ els.priceDropBadge.textContent=`Смотреть все ${state.priceDropTotal}`; els.priceDropBadge.style.display='inline-flex'; els.priceDropBadge.onclick=(e)=>{e.preventDefault(); openTimeline('pricedrop')}; }
+          if(state.priceDropTotal>10){ els.priceDropBadge.textContent=`Всего ${state.priceDropTotal}`; els.priceDropBadge.style.display='inline-flex'; els.priceDropBadge.onclick=(e)=>{e.preventDefault(); openTimeline('pricedrop')}; }
           else els.priceDropBadge.style.display='none';
         }
       }
@@ -2194,7 +2194,7 @@ function renderSliders(){
         renderSlider(els.sliderFree, els.freeRow, freeList, freeList.length, 'free', 'Бесплатный вход');
         if(els.freeTitleLink) els.freeTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('free')};
         if(els.freeBadge){
-          if(freeList.length>10){ els.freeBadge.textContent=`Смотреть все ${freeList.length}`; els.freeBadge.style.display='inline-flex'; els.freeBadge.onclick=(e)=>{e.preventDefault(); openTimeline('free')}; }
+          if(freeList.length>10){ els.freeBadge.textContent=`Всего ${freeList.length}`; els.freeBadge.style.display='inline-flex'; els.freeBadge.onclick=(e)=>{e.preventDefault(); openTimeline('free')}; }
           else els.freeBadge.style.display='none';
         }
       }
@@ -2205,10 +2205,10 @@ function renderSliders(){
       const showTrend = trendList.length>=5;
       els.sliderTrending.style.display = showTrend ? '' : 'none';
       if(showTrend){
-        renderSlider(els.sliderTrending, els.trendingRow, trendList, trendList.length, 'trending', 'Набирают популярность');
+        renderSlider(els.sliderTrending, els.trendingRow, trendList, trendList.length, 'trending', 'В тренде');
         if(els.trendingTitleLink) els.trendingTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('trending')};
         if(els.trendingBadge){
-          if(trendList.length>10){ els.trendingBadge.textContent=`Смотреть все ${trendList.length}`; els.trendingBadge.style.display='inline-flex'; els.trendingBadge.onclick=(e)=>{e.preventDefault(); openTimeline('trending')}; }
+          if(trendList.length>10){ els.trendingBadge.textContent=`Всего ${trendList.length}`; els.trendingBadge.style.display='inline-flex'; els.trendingBadge.onclick=(e)=>{e.preventDefault(); openTimeline('trending')}; }
           else els.trendingBadge.style.display='none';
         }
       }
@@ -2252,7 +2252,7 @@ function renderSlider(slider, row, list, total, type, title){
     if(isTop10){
       badge.style.display='none';
     } else if(hasMore){
-      badge.textContent=`Смотреть все ${total}`;
+      badge.textContent=`Всего ${total}`;
       badge.style.display='inline-flex';
       badge.style.cursor='pointer';
     } else badge.style.display='none';

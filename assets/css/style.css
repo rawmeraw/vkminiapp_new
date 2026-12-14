@@ -748,3 +748,16 @@ input::placeholder,textarea::placeholder{font-family:'Roboto Slab',Georgia,serif
 
 /* Во время поиска вертикальная плашка не закрывает результаты. */
 body.pl-searching .vert-bar{display:none!important}
+
+/* Заголовок слайдера и чип с количеством — всегда одна строка:
+   заголовок ужимается с ellipsis, чип не переносится. */
+.horizontal-slider .section-title{flex-wrap:nowrap;min-width:0}
+.horizontal-slider .section-title .section-header-wrapper{flex:1 1 auto;min-width:0}
+.horizontal-slider .section-title .section-header-wrapper>i{flex:0 0 auto}
+.horizontal-slider .section-title .section-header-wrapper>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.section-count-badge{flex:0 0 auto;white-space:nowrap}
+.promo-codes-block .section-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){
+  .horizontal-slider .section-title{font-size:20px}
+  .promo-codes-block .section-title{font-size:20px}
+}
