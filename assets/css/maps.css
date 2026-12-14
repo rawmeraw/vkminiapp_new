@@ -2265,10 +2265,16 @@ a.pl-map-balloon__venue-name:hover {
 }
 
 .pl-map-balloon__expand-hint {
-    position: sticky;
-    bottom: 0;
     background: #fff;
     padding-top: 6px;
     padding-bottom: 8px;
-    box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.18);
+}
+
+/* Липкой к низу подсказка бывает ТОЛЬКО в свёрнутом виде (страховка
+   для коротких экранов). В развёрнутом она идёт обычным потоком в
+   самом низу — после деталей и кнопок: плавающая подсказка давала
+   текст из-под себя, а её тень резалась о край блока под кнопками. */
+.pl-map-balloon:not(.pl-map-balloon--expanded) .pl-map-balloon__expand-hint {
+    position: sticky;
+    bottom: 0;
 }
