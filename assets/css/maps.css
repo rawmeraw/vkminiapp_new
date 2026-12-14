@@ -534,7 +534,7 @@ body.pl-map-fs #map {
     box-sizing: border-box;
     background: #fff;
     border-radius: 16px;
-    padding: 18px 18px 16px;
+    padding: 14px 18px 12px;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
     font-family: 'Roboto Slab', Georgia, serif;
     text-align: left;
@@ -763,7 +763,7 @@ body.pl-map-fs #map {
 .pl-map-balloon__tag[data-type="other"] { background: hsla(215, 10%, 88%, 0.7); color: #555; }
 
 .pl-map-balloon__place {
-    margin: 6px 0 3px;
+    margin: 4px 0 2px;
     font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 400;
     font-size: 0.8rem;
@@ -775,7 +775,7 @@ body.pl-map-fs #map {
 }
 
 .pl-map-balloon__price {
-    margin: 0 0 12px;
+    margin: 0 0 8px;
     font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 300;
     font-size: 0.82rem;
@@ -783,7 +783,7 @@ body.pl-map-fs #map {
 }
 
 .pl-map-balloon__views {
-    margin: -8px 0 12px;
+    margin: -8px 0 8px;
     font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.72rem;
     color: #999;
@@ -794,7 +794,7 @@ body.pl-map-fs #map {
 }
 
 .pl-map-balloon__time {
-    margin: 0 0 12px;
+    margin: 0 0 8px;
     font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 400;
     font-size: 0.8rem;
@@ -802,7 +802,7 @@ body.pl-map-fs #map {
 }
 
 .pl-map-balloon__free {
-    margin: -6px 0 12px;
+    margin: -6px 0 8px;
     font-family: 'Roboto Slab', Georgia, serif;
     font-weight: 600;
     font-size: 0.8rem;
@@ -838,7 +838,7 @@ body.pl-map-fs #map {
 }
 
 .pl-map-balloon__desc {
-    margin: 0 0 12px;
+    margin: 0 0 8px;
     font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.88rem;
     line-height: 1.5;
@@ -870,7 +870,7 @@ body.pl-map-fs #map {
     gap: 0.55rem;
     width: 100%;
     box-sizing: border-box;
-    margin: 0 0 12px;
+    margin: 0 0 8px;
     padding: 0.8rem 1.2rem;
     border: none;
     border-radius: 12px;
@@ -997,7 +997,7 @@ body.pl-map-fs #map {
     background: #fc0;
     border-radius: 16px;
     padding: 0.75rem 1rem 1rem;
-    margin: 0 0 12px;
+    margin: 0 0 8px;
     text-align: left;
 }
 
@@ -1093,7 +1093,7 @@ body.pl-map-fs #map {
     align-items: center;
     justify-content: center;
     gap: 5px;
-    margin-top: 16px;
+    margin-top: 10px;
     padding-bottom: 6px;
     font-family: 'Roboto Slab', Georgia, serif;
     font-size: 0.75rem;
@@ -1776,7 +1776,7 @@ a.pl-map-balloon__venue-name:hover {
         max-width: none;
         height: auto;
         min-height: 40vh;
-        max-height: 55vh;
+        max-height: 68vh;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: contain;
@@ -2254,3 +2254,21 @@ a.pl-map-balloon__venue-name:hover {
 
 /* Контролы карты — шрифт как на сайте (Roboto Slab). */
 .pl-map-date-btn,.pl-map-mode-dropdown__opt,.map-dropdown__opt,.vert-pill{font-family:'Roboto Slab',Georgia,serif}
+
+/* Свёрнутая шторка пина должна влезать целиком: компактные отступы выше,
+   а подсказка «Подробнее» дополнительно липнет к низу видимой области —
+   даже на коротких экранах кнопка видна без прокрутки. */
+.pl-map-balloon__img,
+.pl-map-balloon__avatar {
+    width: 48px;
+    height: 48px;
+}
+
+.pl-map-balloon__expand-hint {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    padding-top: 6px;
+    padding-bottom: 8px;
+    box-shadow: 0 -10px 14px -10px rgba(0, 0, 0, 0.18);
+}
