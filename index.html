@@ -23,8 +23,8 @@
   <!-- Yandex Maps JS API v3 — ключ только для vkminiapp_new -->
   <script>window.PermLiveMapSettings={apiKey:'30ae02d3-cd24-4741-849d-947b8c46c1a9'};window.PermLiveMapData={events:[],today:'',defaultDate:'',csrf:'',mapUser:{is_auth:false}};</script>
 
-  <link rel="stylesheet" href="./assets/css/style.css?v=20261212a">
-  <link rel="stylesheet" href="./assets/css/maps.css?v=20261212a">
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261215vert2">
+  <link rel="stylesheet" href="./assets/css/maps.css?v=20261215map">
 </head>
 <body>
   <!-- Header как на сайте: заголовок + дропдаун городов + дропдаун разделов -->
@@ -32,12 +32,12 @@
     <div class="pl-header__inner">
       <a class="pl-logo" href="./" id="pl-logo-home" aria-label="На главную">
         <img class="pl-logo__img" src="./assets/img/logo.png" alt="Живое!" width="28" height="28">
-        <span class="pl-logo__text" id="header-city-title">Карта событий Перми</span>
+        <span class="pl-logo__text" id="header-city-title">Карта Тёмная Аллея Пермь</span>
       </a>
-      <div class="city-dropdown" id="city-dropdown" data-current="perm">
+      <div class="city-dropdown" id="city-dropdown" data-current="dark_alley">
         <button type="button" class="city-dropdown-btn" id="city-dropdown-btn" aria-haspopup="true" aria-expanded="false" aria-label="Выбор города">
           <i class="fa-solid fa-city"></i>
-          <span id="city-dropdown-label">Пермь</span>
+          <span id="city-dropdown-label">Тёмная Аллея</span>
           <i class="fa-solid fa-chevron-down city-dropdown-chevron"></i>
         </button>
         <div class="city-dropdown-menu" id="city-dropdown-menu" role="menu"></div>
@@ -309,6 +309,11 @@
     </button>
   </nav>
 
+  <footer class="pl-footer">
+    <div class="card-footer"><div class="card-tags"></div></div>
+    <p>Автор: Живое! — Афиша Пермь <a href="https://permlive.ru/">Живое! — Афиша Перми</a></p>
+  </footer>
+
   <!-- Переключатель типа афиши — мобильный футер (десктоп — дропдаун в хедере) -->
   <div class="vert-bar" id="vert-bar" role="group" aria-label="Тип афиши">
     <button type="button" class="vert-pill is-active" data-vert="music" style="--vp:#e14425"><i class="fas fa-music"></i><span>Концерты</span></button>
@@ -320,7 +325,7 @@
   <div id="toast" class="pl-toast"></div>
 
   <script src="./assets/js/maps/map-core.js?v=20261212a" defer></script>
-  <script src="./assets/js/maps/events-map.js?v=20261212a" defer></script>
-  <script type="module" src="./assets/js/app.js?v=20261212a"></script>
+  <script src="./assets/js/maps/events-map.js?v=20261215map" defer></script>
+  <script type="module" src="./assets/js/app.js?v=20261222btn"></script>
 </body>
 </html>

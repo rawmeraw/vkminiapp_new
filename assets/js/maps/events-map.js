@@ -1003,8 +1003,8 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
             img = '<div class="pl-map-balloon__avatarwrap">' + imgInner + likeBtn + '</div>';
         }
 
-        var price = event.price > 0 ? '<p class="pl-map-balloon__price">' + event.price + ' руб.</p>' : '';
-        var free = event.price === 0 ? '<p class="pl-map-balloon__free">Вход бесплатный!</p>' : '';
+
+        var free = (event.price === 0 && !event.price_unknown) ? '<div class="pl-map-balloon__brands"><span class="pl-map-chip pl-map-chip--free">Бесплатно</span></div>' : '';
         var placeText = event.place ? escapeHtml(event.place) : '';
         if (event.address) placeText += ' <span class="pl-map-balloon__address">(' + escapeHtml(event.address) + ')</span>';
 
@@ -1037,7 +1037,6 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         return '<button type="button" class="pl-map-balloon__close" aria-label="Закрыть">&times;</button>' +
             head +
             (event.place ? '<p class="pl-map-balloon__place">' + placeText + '</p>' : '') +
-            price +
             (timeText ? '<p class="pl-map-balloon__time">' + timeText + '</p>' : '') +
             (event.views > 0 ? '<p class="pl-map-balloon__views"><i class="fa-regular fa-eye" aria-hidden="true"></i> ' + event.views + '</p>' : '') +
             free +
@@ -1177,8 +1176,9 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         if (!url) return '';
         var brand = eventTicketBrand(event);
         var meta = TICKET_BRAND_META[brand] || null;
-        var label = event.price === 0 ? 'Бесплатно'
-            : 'Купить билеты' + (event.price > 0 ? ' от ' + event.price + ' руб.' : '');
+        var label = (event.price === 0 && !event.price_unknown) ? 'Бесплатно'
+            : event.price > 0 ? 'от ' + event.price + ' руб.'
+            : 'Купить билеты';
         var inner = meta
             ? (meta.emoji
                 ? '<span class="kassir-emoji" aria-hidden="true">' + meta.emoji + '</span>'

@@ -801,13 +801,32 @@ body.pl-map-fs #map {
     color: #222;
 }
 
-.pl-map-balloon__free {
-    margin: -6px 0 8px;
+.pl-map-balloon__brands {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -4px 0 8px;
+}
+.pl-map-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+.pl-map-chip--free {
+    width: auto;
+    padding: 0 10px;
     font-family: 'Roboto Slab', Georgia, serif;
-    font-weight: 600;
-    font-size: 0.8rem;
-    letter-spacing: 0.02em;
-    color: #2f9e44;
+    font-weight: 700;
+    font-size: 0.72rem;
+    color: #256b47;
+    background: #eaf6ee;
+    border-color: transparent;
 }
 
 /* «Свайп вверх»: описание + кнопка покупки.
@@ -951,6 +970,13 @@ body.pl-map-fs #map {
 .pl-map-balloon__ticket--afisha {
     background: #b0154f;
     box-shadow: 0 4px 15px rgba(176, 21, 79, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.pl-map-balloon__ticket--afisha img {
+    filter: none;
+    background: #fff;
+    border-radius: 6px;
+    padding: 2px;
 }
 
 .pl-map-balloon__ticket--ticketland,

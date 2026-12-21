@@ -1368,7 +1368,7 @@ async function loadData(){
   // Промокоды Яндекс Афиши — глобальный список для чипов на карточках
   // (атрибуция у Яндекса идёт по промокоду, а не по ссылке).
   try{
-    const pr = await cachedFetch('pl2_yapromos_', `${API_BASE}/api/yandex-promocodes/`, 6*60*60*1000);
+    const pr = await cachedFetch('pl2_yapromos_dist_', `${API_BASE}/api/yandex-promocodes/`, 6*60*60*1000);
     state.yandexPromos = (pr && pr.promocodes) || [];
   }catch(e){ state.yandexPromos=[]; }
   try{ renderSliders(); applyFilter(); }catch(e){}
@@ -1510,7 +1510,7 @@ function normalizeApiConcert(c){
     is_pushkin_card: !!c.is_pushkin_card,
     likes_total: Number(c.likes_total||0),
     date_added: c.date_added||null, views_total: Number(c.views_total||0),
-    ticket_brand: c.ticket_brand||'', ticket_url: c.ticket_url||'',
+    ticket_brand: c.ticket_brand||'', ticket_url: c.ticket_url||'', ticket_price: c.ticket_price!=null? Number(c.ticket_price): null,
     offer_brands: Array.isArray(c.offer_brands)? c.offer_brands : [],
     platform_offers: Array.isArray(c.platform_offers)? c.platform_offers : [],
     old_price: c.old_price!=null? Number(c.old_price): null,
@@ -1547,7 +1547,7 @@ function normalizeApiConcertLight(c){
     is_pushkin_card: !!c.is_pushkin_card,
     likes_total: Number(c.likes_total||0),
     date_added: c.date_added||null, views_total: Number(c.views_total||0),
-    ticket_brand: c.ticket_brand||'', ticket_url: c.ticket_url||'',
+    ticket_brand: c.ticket_brand||'', ticket_url: c.ticket_url||'', ticket_price: c.ticket_price!=null? Number(c.ticket_price): null,
     offer_brands: Array.isArray(c.offer_brands)? c.offer_brands : [],
     session_count: Number(c.session_count||0),
     session_places_count: Number(c.session_places_count||0),
@@ -1934,12 +1934,13 @@ function cardBuyChipHTML(c){
   const brand = c.ticket_brand || '';
   const url = c.ticket_url || c.tickets || '';
   if(!url) return '';
+  const effPrice = (c.ticket_price!=null && Number(c.ticket_price)>0) ? Number(c.ticket_price) : c.price;
   let label;
   if(c.price===0) label='Бесплатно';
-  else if(c.price) label=`Купить от ${c.price} руб.`;
+  else if(effPrice) label=`Купить от ${effPrice} руб.`;
   else label='Купить билет';
-  if(c.old_price && c.price && c.old_price!==c.price)
-    label = `<s class="card-buy-chip-old">${esc(String(c.old_price))} руб.</s> ${esc(String(c.price))} руб.`;
+  if(c.old_price && effPrice && c.old_price>effPrice)
+    label = `<s class="card-buy-chip-old">${esc(String(c.old_price))} руб.</s> ${esc(String(effPrice))} руб.`;
   // Яндекс: промокоды только на деталке — чип ведёт на неё (клик по карточке),
   // как hero-chip и card-buy-chip на сайте. Остальные бренды — наружу.
   if(brand==='yandex')
@@ -2533,6 +2534,7 @@ function applyFilter(){
   }
   renderSliders();
   try{ updateSectionsUI(); }catch(e){}
+  try{ syncAfishaUI(); }catch(e){}
   try{ syncTabbarTimeline(); }catch(e){}
 }
 
@@ -2675,6 +2677,7 @@ async function fetchDetail(slug){
       .then(function(oj){
         if(oj && Array.isArray(oj.offers)){
           c.platform_offers = oj.offers;
+          c.price_checked_at = oj.price_checked_at || '';
           if(oj.is_sold_out!==undefined) c.is_sold_out = !!oj.is_sold_out;
           if(oj.is_cancelled!==undefined) c.is_cancelled = !!oj.is_cancelled;
           if(state.detailCache[slug]===c && state.detailSlug===slug) renderDetail(c, true);
@@ -2759,20 +2762,44 @@ function ticketVendor(url){
   if(u.includes('qtickets')) return 'qtickets';
   return 'default';
 }
-function buyBtnLabel(price, offers){
-  // Зеркало js-live-buy-price на сайте: «Купить билеты» когда цена
-  // неизвестна (0/пусто при наличии ссылки), «Бесплатно» для price=0
-  // без билетов, иначе «Купить билеты от N руб.» (минимум по офферам).
-  const prices = (offers||[]).map(o=>Number(o&&o.price)).filter(n=>isFinite(n)&&n>0);
-  const p = prices.length ? Math.min.apply(null, prices) : Number(price);
+function buyBtnLabel(price, offers, brand){
+  // Цена на самой кнопке — минимум оффера ТОГО ЖЕ бренда, без диапазона
+  // (диапазон — только в строках плашки; hero Ticketland «от 2000» при
+  // строке Ticketland «от 2500» — глобальный минимум здесь врал).
+  // Без совпадения по бренду — общий минимум.
+  const list = (offers||[]).filter(o=>o && Number(o.price)>0);
+  const byBrand = brand ? list.find(o=>o.brand===brand) : null;
+  if(byBrand){
+    return 'от ' + Number(byBrand.price).toLocaleString('ru-RU') + ' руб.';
+  }
+  if(list.length){
+    const min = Math.min.apply(null, list.map(o=>Number(o.price)));
+    return 'от ' + min.toLocaleString('ru-RU') + ' руб.';
+  }
   if(price===0 && !(offers&&offers.length)) return 'Бесплатно';
-  if(!p || p<=0) return 'Купить билеты';
-  return 'Купить билеты от ' + p.toLocaleString('ru-RU') + ' руб.';
+  if(Number(price)>0) return 'от ' + Number(price).toLocaleString('ru-RU') + ' руб.';
+  return 'Купить билеты';
 }
 function ticketBtnHTML(tickets, price, vendor, cid, offers){
-  // vendor — ticket_vendor с сервера (уже с учётом ShortLink); фолбэк — локальное определение.
-  const v = vendor || ticketVendor(tickets);
-  const label = esc(buyBtnLabel(price, offers));
+  // Hero-кнопка — бренд/ссылка оффера с наименьшей ценой (как на сайте):
+  // цена кнопки при этом совпадает с минимумом строки того же бренда
+  // в плашке. vendor с сервера — только фолбэк без офферов.
+  let v = vendor || ticketVendor(tickets);
+  const priced = (offers||[]).filter(o=>o && Number(o.price)>0 && o.url);
+  if(priced.length){
+    const _prio = {ticketland:0, mts:1, yandex:2, tbank:3, afisha:4, kassir:5};
+    const _pr = b => (_prio[b] != null ? _prio[b] : 9);
+    // 22.12.2026: Ticketland/MTS всегда выше Т-Афиши — при наличии семьи
+    // в ценованных офферах tbank не участвует в конкурсе за кнопку
+    // (его строка в плашке цен остаётся — там честное сравнение).
+    const _fam = priced.some(o=>o.brand==='ticketland'||o.brand==='mts');
+    const _cand = _fam ? priced.filter(o=>o.brand!=='tbank') : priced;
+    const ch = _cand.reduce((a,o)=> (Number(o.price)<Number(a.price)
+      || (Number(o.price)===Number(a.price) && _pr(o.brand) < _pr(a.brand))) ? o : a, _cand[0]);
+    v = ch.brand;
+    tickets = ch.url;
+  }
+  const label = esc(buyBtnLabel(price, offers, v));
   let html;
   if(v==='yandex') html = `<a class="detail-ticket detail-ticket--yandex" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/yandex_afisha.svg" alt="Яндекс Афиша"><span>${label}</span></a>`;
   else if(v==='mts') html = `<a class="detail-ticket detail-ticket--mts" href="${esc(tickets)}" target="_blank" rel="noopener"><img src="./assets/img/mts.webp" alt="МТС Live"><span>${label}</span></a>`;
@@ -2833,15 +2860,76 @@ function yandexPromosHTML(c){
     + `</div>`;
 }
 // «Где купить билет» — зеркало po-table из price_history_chart.html:
-// логотип + площадка + «от N руб.» + брендовая кнопка «Выбрать билеты».
+// логотип + площадка + брендовая кнопка с ценой («от N руб.» / диапазон).
+function offerPriceText(o){
+  if(!o || !(Number(o.price)>0)) return '';
+  return 'от ' + Number(o.price).toLocaleString('ru-RU')
+    + (o.price_max && Number(o.price_max)>Number(o.price) ? ' до ' + Number(o.price_max).toLocaleString('ru-RU') : '')
+    + ' руб.';
+}
 function offerBuyHTML(o, brand, hasPromos){
+  const priceText = offerPriceText(o);
   if(brand==='yandex' && hasPromos){
-    return `<a class="vk-po-buy mpromo-apply mpromo-apply--off" title="Сначала скопируйте промокод">Скопируйте промокод</a>`
+    return `<a class="vk-po-buy mpromo-apply mpromo-apply--off" data-price-text="${esc(priceText)}" title="Сначала скопируйте промокод">Скопируйте промокод</a>`
       + `<span class="vk-po-adv mpromo-detail-adv" hidden></span>`;
   }
-  return `<a class="vk-po-buy" href="${esc(o.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Выбрать билеты <i class="fas fa-arrow-right"></i></a>`
+  return `<a class="vk-po-buy" href="${esc(o.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(priceText || 'Выбрать билеты')} <i class="fas fa-arrow-right"></i></a>`
     + (o.adv? `<span class="vk-po-adv">${esc(o.adv)}</span>`:'');
 }
+
+// «Цены обновлены только что / 35 минут назад / сегодня в 21:58» —
+// зеркало prices_updated_label (ticket_utils) и live-offers.js;
+// один оффер — «Цена обновлена».
+function offersUpdatedLabel(iso, count){
+  if(!iso) return '';
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  var now = new Date();
+  var subj = count === 1 ? 'Цена обновлена' : 'Цены обновлены';
+  function pluralRu(n, one, few, many){
+    n = Math.abs(Math.round(n));
+    if(n % 10 === 1 && n % 100 !== 11) return one;
+    if(n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) return few;
+    return many;
+  }
+  var deltaMin = Math.floor((now - d) / 60000);
+  if(deltaMin < 10) return subj + ' только что';
+  if(deltaMin < 60) return subj + ' ' + deltaMin + ' ' + pluralRu(deltaMin, 'минуту', 'минуты', 'минут') + ' назад';
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var dd = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  var diffDays = Math.round((today - dd) / 864e5);
+  if(diffDays === 0 && deltaMin < 240){
+    var h = Math.floor(deltaMin / 60);
+    return subj + ' ' + h + ' ' + pluralRu(h, 'час', 'часа', 'часов') + ' назад';
+  }
+  var MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  var day = diffDays === 0 ? 'сегодня' : (diffDays === 1 ? 'вчера' : d.getDate() + ' ' + MON[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : ''));
+  var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+  return subj + ' ' + day + ' в ' + hh + ':' + mm;
+}
+// Кнопка обновления цен в плашке (как на сайте): force-refresh офферов
+// с серверным троттлингом, затем перерендер деталки.
+window.refreshMiniOffers = function(btn){
+  var slug = btn && btn.dataset ? btn.dataset.slug : '';
+  var c = slug ? state.detailCache[slug] : null;
+  if(!slug || !c || btn.disabled) return;
+  btn.disabled = true;
+  btn.classList.add('is-spinning');
+  fetchJSON(`${API_BASE}/api/concert/${encodeURIComponent(slug)}/offers/?refresh=1&force=1&${cityQuery()}`)
+    .then(function(oj){
+      if(oj && Array.isArray(oj.offers)){
+        c.platform_offers = oj.offers;
+        if(oj.price_checked_at) c.price_checked_at = oj.price_checked_at;
+        if(oj.is_sold_out!==undefined) c.is_sold_out = !!oj.is_sold_out;
+        if(oj.is_cancelled!==undefined) c.is_cancelled = !!oj.is_cancelled;
+        if(state.detailSlug===slug) renderDetail(c, true);
+      }
+    }).catch(function(){}).finally(function(){
+      btn.disabled = false;
+      btn.classList.remove('is-spinning');
+    });
+};
+
 function platformOffersHTML(c){
   const offers = (c.platform_offers||[]).filter(o=>o && o.url);
   // Промокоды Яндекс Афиши — внутри «Где купить билет», как .po-promos
@@ -2851,25 +2939,27 @@ function platformOffersHTML(c){
   if(!offers.length){
     return promos ? `<div class="vk-po-box"><h3>Промокоды Яндекс Афиши</h3>${promos}<a class="vk-po-buy mpromo-apply mpromo-apply--off" title="Сначала скопируйте промокод">Скопируйте промокод</a><span class="vk-po-adv mpromo-detail-adv" hidden></span></div>` : '';
   }
-  const equal = offers.length>1 && new Set(offers.map(o=>o.price)).size<=1;
-  const note = offers.length>1
-    ? (equal ? 'Цены на всех билетных площадках одинаковые — приобретайте на любой.'
-             : `Сравнили на ${offers.length} билетных площадках:`)
-    : '';
-  const rows = offers.map(o=>{
+  const upd = offersUpdatedLabel(c.price_checked_at, offers.length);
+  const note = (upd ? upd + ' · ' : '')
+    + 'Мы не берем комиссию с покупки';
+  const rowList = [];
+  offers.forEach(o=>{
     const brand = o.brand || 'default';
-    const price = (o.price!=null && o.price!=='') ? `от ${Number(o.price).toLocaleString('ru-RU')} <small>руб.</small>` : '';
-    return `<div class="vk-po-row" data-brand="${esc(brand)}">`
+    rowList.push(`<div class="vk-po-row" data-brand="${esc(brand)}">`
       + `<span class="vk-po-logo">${cardBrandLogo(brand,'')}</span>`
       + `<a class="vk-po-name" href="${esc(o.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(o.platform||o.name||'Билеты')}</a>`
-      + (price? `<span class="vk-po-price">${price}</span>`:'')
       + offerBuyHTML(o, brand, hasPromos)
-      + `</div>`;
-  }).join('');
+      + `</div>`);
+  });
+  // Промокоды — сразу за строкой Яндекса (как на деталке), не после всех строк.
+  if(promos){
+    const yi = offers.findIndex(o=>o.brand==='yandex');
+    if(yi >= 0) rowList.splice(yi + 1, 0, promos);
+    else rowList.push(promos);
+  }
   return `<div class="vk-po-box"><h3>Где купить билет${offers.length>1?' ('+offers.length+')':''}</h3>`
-    + (note? `<p class="vk-po-note">${esc(note)}</p>`:'')
-    + `<div class="vk-po-table">${rows}</div>`
-    + promos
+    + `<p class="vk-po-note vk-po-note--head"><button type="button" class="vk-po-refresh" data-slug="${esc(c.slug||'')}" onclick="refreshMiniOffers(this)" title="Обновить цены" aria-label="Обновить цены"><i class="fas fa-rotate-right"></i></button><span>${esc(note)}</span></p>`
+    + `<div class="vk-po-table">${rowList.join('')}</div>`
     + `</div>`;
 }
 window.copyVkPromo = function(btn){
@@ -2897,7 +2987,7 @@ window.copyVkPromo = function(btn){
           apply.setAttribute('href', link);
           apply.classList.remove('mpromo-apply--off');
           apply.removeAttribute('title');
-          apply.textContent = 'Применить промокод на Яндекс Афиша';
+          apply.textContent = apply.getAttribute('data-price-text') || 'Применить промокод на Яндекс Афиша';
         }
         const adv = box.querySelector('.mpromo-detail-adv');
         if(adv){
@@ -3361,6 +3451,8 @@ function vertPass(c){
 function setAppVertical(v){
   if(!['music','show','cinema'].includes(v)) v='music';
   if(state.mapVertical===v) return;
+  const vc0 = verticalDateCounts();
+  if(vc0 && vc0[v]===0) return; // в выбранных датах событий нет — пустую выдачу не показываем
   state.mapVertical=v;
   try{ localStorage.setItem(MAP_VERT_KEY,v); }catch(e){}
   state.concerts=(state.allConcerts&&state.allConcerts.length?state.allConcerts:state.concerts).filter(vertPass);
@@ -3383,6 +3475,15 @@ function afishaHeaderTitle(){
   const c=cityBySlug(state.city);
   return meta.afisha+' '+((c&&(c.genitive||c.name))||'Перми');
 }
+// Счётчики событий по вертикалям под текущий фильтр дат (null — даты нет).
+function verticalDateCounts(){
+  if(!state.selectedDate && !state.range) return null;
+  const pool = (state.allConcerts && state.allConcerts.length) ? state.allConcerts : (state.concerts||[]);
+  const inDate = c => state.range ? (c.date>=state.range.start && c.date<=state.range.end) : c.date===state.selectedDate;
+  const counts = {music:0, show:0, cinema:0};
+  pool.forEach(c=>{ if(inDate(c)){ const v=appEventVertical(c); if(counts[v]!=null) counts[v]++; } });
+  return counts;
+}
 function syncAfishaUI(){
   const v=state.mapVertical||'music';
   const meta=VERT_META[v]||VERT_META.music;
@@ -3398,6 +3499,13 @@ function syncAfishaUI(){
     el.classList.toggle('active',on);
   });
   document.querySelectorAll('.vert-pill').forEach(el=>el.classList.toggle('is-active',el.dataset.vert===v));
+  // При выбранной дате вертикали без событий в этих датах — неактивны.
+  const vc = verticalDateCounts();
+  document.querySelectorAll('.vert-pill,.afisha-opt').forEach(el=>{
+    const dis = !!(vc && el.dataset.vert!==v && vc[el.dataset.vert]===0);
+    el.classList.toggle('is-disabled', dis);
+    if(dis) el.setAttribute('aria-disabled','true'); else el.removeAttribute('aria-disabled');
+  });
 }
 function initAfishaControls(){
   if(window._afishaWired) { syncAfishaUI(); return; }
