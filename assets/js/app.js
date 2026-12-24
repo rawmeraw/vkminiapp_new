@@ -163,6 +163,25 @@ function toISO(d){ // local calendar date without timezone shift
   return `${y}-${m}-${da}`;
 }
 function parseISO(s){ const [y,m,day]=s.split('-').map(Number); return new Date(y,m-1,day); }
+
+// Производственный календарь (синхронно с homepage/holidays.py и
+// static/js/script.js): праздничные будни + рабочие субботы 2027.
+const PL_HOLIDAYS = new Set(['2026-12-31',
+  '2027-01-01','2027-01-02','2027-01-03','2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08','2027-01-09','2027-01-10',
+  '2027-02-21','2027-02-22','2027-02-23',
+  '2027-03-06','2027-03-07','2027-03-08',
+  '2027-05-01','2027-05-02','2027-05-03',
+  '2027-05-08','2027-05-09','2027-05-10',
+  '2027-06-12','2027-06-13','2027-06-14',
+  '2027-11-04','2027-11-05','2027-11-06','2027-11-07',
+  '2027-12-31']);
+const PL_WORKING_SATURDAYS = new Set(['2027-02-20']);
+function plIsDayOff(d){
+  const iso = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(PL_HOLIDAYS.has(iso)) return true;
+  const wd = d.getDay();
+  return (wd===0 || wd===6) && !PL_WORKING_SATURDAYS.has(iso);
+}
 function fmtDay(d){ const m=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']; return `${d.getDate()} ${m[d.getMonth()]}`; }
 function fmtWeekday(d){ const w=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота']; return w[d.getDay()]; }
 function fmtHeaderDate(d){ const today=parseISO(state.todayISO); if(toISO(d)===state.todayISO) return 'Сегодня'; const tmr=new Date(today); tmr.setDate(today.getDate()+1); if(toISO(d)===toISO(tmr)) return 'Завтра'; return `${fmtWeekday(d)}, ${fmtDay(d)}`; }
@@ -182,6 +201,21 @@ function pluralReviewsRu(n){
   return 'отзывов';
 }
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
+
+/* Фиды отдают описания с HTML-сущностями (&laquo;, &nbsp;, &mdash;).
+   Декодируем их до esc, иначе на экране буквальные &laquo;. Сырые теги
+   прячем от textarea, чтобы они не исчезли как разметка: их всё равно
+   экранирует esc. */
+function decodeEntities(s){
+  s = String(s == null ? '' : s);
+  if (s.indexOf('&') === -1) return s;
+  var L = '\u0000L\u0000', G = '\u0000G\u0000';
+  s = s.replace(/</g, L).replace(/>/g, G);
+  var ta = document.createElement('textarea');
+  ta.innerHTML = s;
+  s = ta.value;
+  return s.split(L).join('<').split(G).join('>');
+}
 
 /* «Сейчас» на таймлайне мини-аппа: начавшиеся гаснут (старт + 15 мин).
    Позиция бегунка не ведётся — таймлайн якорится скроллом при открытии
@@ -1626,7 +1660,7 @@ function renderCalendarStrip(){
     const cnt = Number(state.dateCounts[iso]||0);
     const inRange = isInRange(iso);
     const sel = state.selectedDate ? (state.range ? inRange : iso===state.selectedDate) : false;
-    const isWeekend=d.getDay()===0||d.getDay()===6;
+    const isWeekend=plIsDayOff(d);
     const el=document.createElement('button');
     el.className='calendar-date'+(sel?' selected':'')+(isWeekend?' calendar-date--weekend':'');
     if(inRange && state.range) el.classList.add('in-range');
@@ -1753,8 +1787,7 @@ function renderMonth(){
     const has = state.datesWithEvents.has(ds);
     const cnt = Number(state.dateCounts[ds]||0);
     const past = ds < state.todayISO;
-    const wd=new Date(y,m,d).getDay();
-    const btn=document.createElement('button'); btn.className='pl-map-mcal__day'; if(wd===0||wd===6) btn.classList.add('pl-map-mcal__day--weekend');
+    const btn=document.createElement('button'); btn.className='pl-map-mcal__day'; if(plIsDayOff(new Date(y,m,d))) btn.classList.add('pl-map-mcal__day--weekend');
     btn.innerHTML=`<span>${d}</span>`;
     const inSelRange = state.range && ds>=state.range.start && ds<=state.range.end;
     const isStart = rangeStart===ds;
@@ -2604,7 +2637,7 @@ function closeSheet(){ els.sheet.classList.remove('sheet--open'); els.sheetOverl
 // к https://vk.com/. VK-разметку обрабатываем первой, пока сырая.
 function linkify(s){
   // Как normalize_vk_text на сервере: схлопываем CRLF, иначе в HTML остаются stray \r.
-  s = String(s||'').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  s = decodeEntities(s).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   let t = esc(s);
   // vk_urlize
   t = t.replace(/\[<a[^>]*href="https?:\/\/vk\.(?:com|ru)\/(event|club|id|public)(\d+)[^"]*"[^>]*>https?:\/\/vk\.[^|]+\|([^<]+)<\/a>\s*([^\]]*)\]/g,
