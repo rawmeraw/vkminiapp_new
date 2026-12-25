@@ -2,10 +2,11 @@
    Гирлянда под хедером мини-аппа (зимний декор + индикатор загрузки).
    ------------------------------------------------------------
    Показывается только в сезон (html.pl-season ставит garland.js
-   с 24 декабря по 10 января): под хедером, всегда на месте, как
-   часть шапки. Простой — бледное «стекло» с редкими вспышками и
-   мягким гало; загрузка (.is-loading) — комета бежит вправо.
-   Отдельного выключателя и режимов в мини-аппе нет.
+   с 24 декабря по 10 января): под хедером. Простой — бледное
+   «стекло» с редкими вспышками и мягким гало; загрузка
+   (.is-loading) — комета бежит вправо. Как на сайте: клик по
+   гирлянде переключает режим простоя (всполохи / волна / шаг /
+   дождь, в localStorage), ×-кнопка справа убирает её в простое.
    ============================================================ */
 
 :root { --garland-h: 0px; }
@@ -20,7 +21,8 @@ html.pl-season { --garland-h: 26px; }
     height: 26px;
     z-index: 998;
     overflow: visible;
-    pointer-events: none;
+    pointer-events: auto;
+    cursor: pointer;
 
     /* 5 акцентных цветов; первый — фирменный акцент из design-tokens */
     --pl-garland-1: var(--pl-accent, #e14425);
@@ -29,6 +31,10 @@ html.pl-season { --garland-h: 26px; }
     --pl-garland-4: #3b82f6;
     --pl-garland-5: #8b5cf6;
     --pl-garland-wire: #c3c8cf;
+}
+
+.pl-garland.is-off {
+    display: none;
 }
 
 /* Горизонталь режем (лишний сегмент за краем экрана), вертикаль — нет:
@@ -116,6 +122,90 @@ html.pl-season .pl-garland { display: block; }
     83% { opacity: 0; }
 }
 
+/* Режим «волна»: медленная световая волна бежит вправо. Задержка —
+   доля экрана у лампы ((pos−1)·dur): гребень стартует слева и за
+   цикл доходит до правого края, повторов по ширине экрана нет */
+.pl-garland--wave .pl-garland__bulb {
+    animation-name: pl-garland-wave;
+    animation-duration: 4s;
+    animation-timing-function: ease-in-out;
+    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 4s);
+}
+
+.pl-garland--wave .pl-garland__veil {
+    animation-name: pl-garland-veil-wave;
+    animation-duration: 4s;
+    animation-timing-function: ease-in-out;
+    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 4s);
+}
+
+.pl-garland--wave .pl-garland__halo {
+    animation-name: pl-garland-wave-halo;
+    animation-duration: 4s;
+    animation-timing-function: ease-in-out;
+    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 4s);
+}
+
+@keyframes pl-garland-wave {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.95; }
+}
+
+@keyframes pl-garland-veil-wave {
+    0%, 100% { opacity: 0.65; }
+    50% { opacity: 0; }
+}
+
+@keyframes pl-garland-wave-halo {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 0.35; }
+}
+
+/* Режим «шаг»: классическая бегущая гирлянда — фронт группами
+   перебирается вправо */
+.pl-garland--step .pl-garland__bulb {
+    animation-name: pl-garland-step;
+    animation-duration: 1.6s;
+    animation-timing-function: linear;
+    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 1.6s);
+}
+
+.pl-garland--step .pl-garland__veil {
+    animation-name: pl-garland-veil-step;
+    animation-duration: 1.6s;
+    animation-timing-function: linear;
+    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 1.6s);
+}
+
+.pl-garland--step .pl-garland__halo {
+    animation-name: pl-garland-step-halo;
+    animation-duration: 1.6s;
+    animation-timing-function: linear;
+    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 1.6s);
+}
+
+@keyframes pl-garland-step {
+    0%, 48% { opacity: 1; }
+    52%, 100% { opacity: 0.4; }
+}
+
+@keyframes pl-garland-veil-step {
+    0%, 48% { opacity: 0; }
+    52%, 100% { opacity: 0.65; }
+}
+
+@keyframes pl-garland-step-halo {
+    0%, 48% { opacity: 0.28; }
+    52%, 100% { opacity: 0; }
+}
+
+/* Режим «дождь»: те же всполохи, но чаще (укороченный цикл) */
+.pl-garland--rain .pl-garland__bulb,
+.pl-garland--rain .pl-garland__veil,
+.pl-garland--rain .pl-garland__halo {
+    animation-duration: calc(var(--pl-garland-dur, 11s) * 0.45);
+}
+
 /* Загрузка: комета вправо — резкая вспышка и длинный затухающий
    хвост слева от неё; одна фронт на весь экран за цикл */
 .pl-garland.is-loading .pl-garland__bulb {
@@ -155,6 +245,40 @@ html.pl-season .pl-garland { display: block; }
     0%, 100% { opacity: 0; }
     8% { opacity: 0.5; }
     40% { opacity: 0; }
+}
+
+/* Кнопка выключения гирлянды в простое (создаётся из JS) */
+.pl-garland-toggle {
+    position: fixed;
+    top: calc(var(--header-h, 64px) + var(--vk-safe-top, 0px) + 5px);
+    right: 8px;
+    z-index: 999;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--pl-ink-soft, #444);
+    font: 14px/18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    text-align: center;
+    cursor: pointer;
+    pointer-events: auto;
+    opacity: 0.55;
+    transition: opacity 0.15s ease;
+}
+
+.pl-garland-toggle:hover,
+.pl-garland-toggle:focus-visible {
+    opacity: 1;
+}
+
+.pl-garland-toggle.is-off {
+    opacity: 0.28;
+}
+
+.pl-garland-toggle[hidden] {
+    display: none;
 }
 
 /* prefers-reduced-motion — после режимов, чтобы перебить их селективность */
