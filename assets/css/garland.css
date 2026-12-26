@@ -30,12 +30,12 @@ html.pl-season { --garland-h: 26px; }
     --pl-garland-3: #2e9e5b;
     --pl-garland-4: #3b82f6;
     --pl-garland-5: #8b5cf6;
-    --pl-garland-wire: #c3c8cf;
+    --pl-garland-wire: #d9dde3;
     /* Яркость негорящих ламп: на светлой теме стекло заметнее,
        на тёмной — приглушённее, чтобы вспышка читалась. */
-    --pl-garland-idle-op: 0.74;
-    --pl-garland-veil-op: 0.38;
-    --pl-garland-halo-op: 0.26;
+    --pl-garland-idle-op: 0.6;
+    --pl-garland-veil-op: 0.46;
+    --pl-garland-halo-op: 0.24;
 }
 
 .pl-garland.is-off,
@@ -70,18 +70,14 @@ html.pl-season .pl-garland { display: block; }
     stroke-width: 1.2;
 }
 
-.pl-garland__cap {
-    fill: var(--pl-garland-wire, #c3c8cf);
-}
-
 /* Негорящая лампа: цветное стекло наполовину в белёсой вуали —
    бледное, полупрозрачное, без свечения */
 .pl-garland__bulb {
     fill: currentColor;
     stroke: rgba(255, 255, 255, .55);
     stroke-width: .55;
-    opacity: var(--pl-garland-idle-op, 0.74);
-    animation: pl-garland-idle var(--pl-garland-dur, 11s) ease-in-out infinite;
+    opacity: var(--pl-garland-idle-op, 0.6);
+    animation: pl-garland-idle var(--pl-garland-dur, 8s) linear infinite;
     animation-delay: var(--pl-garland-delay, 0s);
 }
 
@@ -89,8 +85,8 @@ html.pl-season .pl-garland { display: block; }
    сбрасывает вуаль — и загорается чистым цветом */
 .pl-garland__veil {
     fill: #fff;
-    opacity: var(--pl-garland-veil-op, 0.38);
-    animation: pl-garland-veil-idle var(--pl-garland-dur, 11s) ease-in-out infinite;
+    opacity: var(--pl-garland-veil-op, 0.46);
+    animation: pl-garland-veil-idle var(--pl-garland-dur, 8s) linear infinite;
     animation-delay: var(--pl-garland-delay, 0s);
 }
 
@@ -99,15 +95,15 @@ html.pl-season .pl-garland { display: block; }
     fill: #fff;
     opacity: 0.72;
     pointer-events: none;
-    animation: pl-garland-shine var(--pl-garland-dur, 11s) ease-in-out infinite;
+    animation: pl-garland-shine var(--pl-garland-dur, 8s) linear infinite;
     animation-delay: var(--pl-garland-delay, 0s);
 }
 
 /* Мягкое свечение: радиальный градиент pl-garland-glow объявлен
    в defs первого сегмента (garland.js), все лампы ссылаются на него */
 .pl-garland__halo {
-    opacity: var(--pl-garland-halo-op, 0.26);
-    animation: pl-garland-halo var(--pl-garland-dur, 11s) ease-in-out infinite;
+    opacity: var(--pl-garland-halo-op, 0.24);
+    animation: pl-garland-halo var(--pl-garland-dur, 8s) linear infinite;
     animation-delay: var(--pl-garland-delay, 0s);
 }
 
@@ -115,27 +111,29 @@ html.pl-season .pl-garland { display: block; }
    лампа красиво вспыхивает — резкий всполох, откат, второй всполох,
    плавно гаснет. Цикл и фаза у каждой лампы свои (garland.js). */
 @keyframes pl-garland-idle {
-    0%, 63%, 100% { opacity: var(--pl-garland-idle-op, 0.74); }
+    0%, 52%, 100% { opacity: var(--pl-garland-idle-op, 0.6); }
+    55% { opacity: 1; }
+    61% { opacity: var(--pl-garland-idle-op, 0.6); }
     66% { opacity: 1; }
-    70% { opacity: 0.78; }
-    74% { opacity: 0.96; }
-    83% { opacity: var(--pl-garland-idle-op, 0.74); }
+    72% { opacity: var(--pl-garland-idle-op, 0.6); }
+    77% { opacity: 1; }
+    86% { opacity: var(--pl-garland-idle-op, 0.6); }
 }
 
 @keyframes pl-garland-veil-idle {
-    0%, 63%, 100% { opacity: var(--pl-garland-veil-op, 0.38); }
+    0%, 52%, 100% { opacity: var(--pl-garland-veil-op, 0.46); }
+    55% { opacity: 0; }
+    61% { opacity: var(--pl-garland-veil-op, 0.46); }
     66% { opacity: 0; }
-    70% { opacity: 0.32; }
-    74% { opacity: 0.05; }
-    83% { opacity: var(--pl-garland-veil-op, 0.38); }
+    72% { opacity: var(--pl-garland-veil-op, 0.46); }
+    77% { opacity: 0; }
+    86% { opacity: var(--pl-garland-veil-op, 0.46); }
 }
 
 @keyframes pl-garland-halo {
-    0%, 63%, 100% { opacity: var(--pl-garland-halo-op, 0.26); }
-    66% { opacity: 0.85; }
-    70% { opacity: 0.32; }
-    74% { opacity: 0.7; }
-    83% { opacity: var(--pl-garland-halo-op, 0.26); }
+    0%, 52%, 100% { opacity: var(--pl-garland-halo-op, 0.24); }
+    55%, 66%, 77% { opacity: 0.85; }
+    61%, 72%, 86% { opacity: var(--pl-garland-halo-op, 0.24); }
 }
 
 @keyframes pl-garland-shine {
@@ -151,38 +149,36 @@ html.pl-season .pl-garland { display: block; }
    цикл доходит до правого края, повторов по ширине экрана нет */
 .pl-garland--wave .pl-garland__bulb {
     animation-name: pl-garland-wave;
-    animation-duration: 5s;
-    animation-timing-function: ease-in-out;
-    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 5s);
+    animation-duration: 2.6s;
+    animation-timing-function: linear;
+    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 2.6s);
 }
 
 .pl-garland--wave .pl-garland__veil {
     animation-name: pl-garland-veil-wave;
-    animation-duration: 5s;
-    animation-timing-function: ease-in-out;
-    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 5s);
+    animation-duration: 2.6s;
+    animation-timing-function: linear;
+    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 2.6s);
 }
 
 .pl-garland--wave .pl-garland__halo {
     animation-name: pl-garland-wave-halo;
-    animation-duration: 5s;
-    animation-timing-function: ease-in-out;
-    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 5s);
+    animation-duration: 2.6s;
+    animation-timing-function: linear;
+    animation-delay: calc((var(--pl-garland-pos, 0) - 1) * 2.6s);
 }
 
 @keyframes pl-garland-wave {
-    0%, 100% { opacity: var(--pl-garland-idle-op, 0.74); }
-    50% { opacity: 0.95; }
+    0%, 12% { opacity: 1; }
+    17%, 100% { opacity: var(--pl-garland-idle-op, 0.6); }
 }
-
 @keyframes pl-garland-veil-wave {
-    0%, 100% { opacity: var(--pl-garland-veil-op, 0.38); }
-    50% { opacity: 0.08; }
+    0%, 12% { opacity: 0; }
+    17%, 100% { opacity: var(--pl-garland-veil-op, 0.46); }
 }
-
 @keyframes pl-garland-wave-halo {
-    0%, 100% { opacity: var(--pl-garland-halo-op, 0.26); }
-    50% { opacity: 0.55; }
+    0%, 12% { opacity: 0.78; }
+    17%, 100% { opacity: var(--pl-garland-halo-op, 0.24); }
 }
 
 /* Режим «по очереди»: все лампы одного цвета загораются одновременно,
@@ -191,8 +187,8 @@ html.pl-season .pl-garland { display: block; }
 .pl-garland--step .pl-garland__veil,
 .pl-garland--step .pl-garland__shine,
 .pl-garland--step .pl-garland__halo {
-    animation-duration: 5s;
-    animation-timing-function: ease-in-out;
+    animation-duration: 2.6s;
+    animation-timing-function: linear;
     animation-delay: calc((var(--pl-garland-ci, 0) - 5) * 1s);
 }
 .pl-garland--step .pl-garland__bulb { animation-name: pl-garland-seq; }
@@ -201,19 +197,19 @@ html.pl-season .pl-garland { display: block; }
 .pl-garland--step .pl-garland__halo { animation-name: pl-garland-halo-seq; }
 
 @keyframes pl-garland-seq {
-    0%, 14% { opacity: 1; }
-    24%, 100% { opacity: var(--pl-garland-idle-op, 0.74); }
+    0%, 19% { opacity: 1; }
+    23%, 100% { opacity: var(--pl-garland-idle-op, 0.6); }
 }
 @keyframes pl-garland-veil-seq {
-    0%, 14% { opacity: 0; }
-    24%, 100% { opacity: var(--pl-garland-veil-op, 0.38); }
+    0%, 19% { opacity: 0; }
+    23%, 100% { opacity: var(--pl-garland-veil-op, 0.46); }
 }
 @keyframes pl-garland-shine-seq {
-    0%, 14%, 100% { opacity: 1; }
+    0%, 19%, 100% { opacity: 1; }
 }
 @keyframes pl-garland-halo-seq {
-    0%, 14% { opacity: 0.72; }
-    24%, 100% { opacity: var(--pl-garland-halo-op, 0.26); }
+    0%, 19% { opacity: 0.82; }
+    23%, 100% { opacity: var(--pl-garland-halo-op, 0.24); }
 }
 
 /* Режим «все вместе»: вся гирлянда плавно разгорается и гаснет синхронно */
@@ -221,8 +217,8 @@ html.pl-season .pl-garland { display: block; }
 .pl-garland--rain .pl-garland__veil,
 .pl-garland--rain .pl-garland__shine,
 .pl-garland--rain .pl-garland__halo {
-    animation-duration: 3.6s;
-    animation-timing-function: ease-in-out;
+    animation-duration: 2.4s;
+    animation-timing-function: linear;
     animation-delay: 0s;
 }
 .pl-garland--rain .pl-garland__bulb { animation-name: pl-garland-all; }
@@ -230,16 +226,16 @@ html.pl-season .pl-garland { display: block; }
 .pl-garland--rain .pl-garland__halo { animation-name: pl-garland-halo-all; }
 
 @keyframes pl-garland-all {
-    0%, 100% { opacity: var(--pl-garland-idle-op, 0.74); }
-    50% { opacity: 1; }
+    0%, 44% { opacity: 1; }
+    48%, 100% { opacity: var(--pl-garland-idle-op, 0.6); }
 }
 @keyframes pl-garland-veil-all {
-    0%, 100% { opacity: var(--pl-garland-veil-op, 0.38); }
-    50% { opacity: 0; }
+    0%, 44% { opacity: 0; }
+    48%, 100% { opacity: var(--pl-garland-veil-op, 0.46); }
 }
 @keyframes pl-garland-halo-all {
-    0%, 100% { opacity: var(--pl-garland-halo-op, 0.26); }
-    50% { opacity: 0.62; }
+    0%, 44% { opacity: 0.8; }
+    48%, 100% { opacity: var(--pl-garland-halo-op, 0.24); }
 }
 
 /* Загрузка: комета вправо — резкая вспышка и длинный затухающий

@@ -22,7 +22,7 @@
 
     var MODES = [
         { cls: '', label: 'всполохи' },
-        { cls: 'pl-garland--wave', label: 'волна' },
+        { cls: 'pl-garland--wave', label: 'бегущая волна' },
         { cls: 'pl-garland--step', label: 'по очереди' },
         { cls: 'pl-garland--rain', label: 'все вместе' }
     ];
@@ -119,7 +119,7 @@
                 var lamps = [];
                 for (var l = 0; l < LAMP_X.length; l++) {
                     var color = (colorIndex++ % COLORS) + 1;
-                    var dur = (9 + hash(lampIndex) * 5).toFixed(2);
+                    var dur = (5.5 + hash(lampIndex) * 3).toFixed(2);
                     var delay = (-hash(lampIndex + 100) * dur).toFixed(2);
                     var pos = total > 1 ? (lampIndex / (total - 1)).toFixed(4) : 0;
                     var cy = LAMP_Y[l] + 3.1;
@@ -130,7 +130,6 @@
                         '<circle class="pl-garland__bulb" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="' + BULB_R + '"></circle>' +
                         '<circle class="pl-garland__veil" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="' + BULB_R + '"></circle>' +
                         '<ellipse class="pl-garland__shine" cx="' + (LAMP_X[l] - 1.05) + '" cy="' + (cy - 1.15) + '" rx="0.8" ry="1.25" transform="rotate(22 ' + (LAMP_X[l] - 1.05) + ' ' + (cy - 1.15) + ')"></ellipse>' +
-                        '<rect class="pl-garland__cap" x="' + (LAMP_X[l] - 2.1) + '" y="' + (LAMP_Y[l] - 1.5) + '" width="4.2" height="2.6" rx="1.1"></rect>' +
                         '</g>'
                     );
                     lampIndex++;
