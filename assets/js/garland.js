@@ -23,26 +23,31 @@
     var MODES = [
         { cls: '', label: 'всполохи' },
         { cls: 'pl-garland--wave', label: 'волна' },
-        { cls: 'pl-garland--step', label: 'шаг' },
-        { cls: 'pl-garland--rain', label: 'дождь' }
+        { cls: 'pl-garland--step', label: 'по очереди' },
+        { cls: 'pl-garland--rain', label: 'все вместе' }
     ];
 
     var WIRE_D = 'M0 5 C 18 5 54 15 72 15 C 90 15 126 5 144 5';
     var LAMP_X = [16, 42, 72, 102, 128];
     var LAMP_Y = [6.5, 11.1, 15, 11.1, 6.5];
     // Более широкое и плотное свечение: ядро яркое, хвост мягко тает.
-    var DEFS =
-        '<defs><radialGradient id="pl-garland-glow">' +
-        '<stop offset="0" stop-color="currentColor" stop-opacity="0.95"></stop>' +
-        '<stop offset="0.28" stop-color="currentColor" stop-opacity="0.62"></stop>' +
-        '<stop offset="0.6" stop-color="currentColor" stop-opacity="0.24"></stop>' +
-        '<stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>' +
-        '</radialGradient></defs>';
+    // Свечение своего цвета: у currentColor в <defs> нет контекста лампы,
+    // поэтому для каждого из 5 цветов свой градиент от переменной палитры.
+    var DEFS = '<defs>';
+    for (var gi = 1; gi <= COLORS; gi++) {
+        DEFS += '<radialGradient id="pl-garland-glow-' + gi + '">' +
+            '<stop offset="0" style="stop-color:var(--pl-garland-' + gi + ')" stop-opacity="0.95"></stop>' +
+            '<stop offset="0.28" style="stop-color:var(--pl-garland-' + gi + ')" stop-opacity="0.62"></stop>' +
+            '<stop offset="0.6" style="stop-color:var(--pl-garland-' + gi + ')" stop-opacity="0.24"></stop>' +
+            '<stop offset="1" style="stop-color:var(--pl-garland-' + gi + ')" stop-opacity="0"></stop>' +
+            '</radialGradient>';
+    }
+    DEFS += '</defs>';
 
     // Лампа — круглый шарик радиусом 3.2 с маленьким цоколем сверху.
     // Вся геометрия (включая гало) умещается в viewBox 26px, поэтому
     // родительский контейнер с overflow-x: clip не обрезает шарики.
-    var BULB_R = 3.2;
+    var BULB_R = 3.1;
 
     function inSeason() {
         var d = new Date(Date.now() + 5 * 3600 * 1000);
@@ -117,15 +122,15 @@
                     var dur = (9 + hash(lampIndex) * 5).toFixed(2);
                     var delay = (-hash(lampIndex + 100) * dur).toFixed(2);
                     var pos = total > 1 ? (lampIndex / (total - 1)).toFixed(4) : 0;
-                    var cy = LAMP_Y[l] + 2.9;
+                    var cy = LAMP_Y[l] + 3.1;
                     lamps.push(
                         '<g class="pl-garland__lamp" style="color:var(--pl-garland-' + color + ')' +
-                        ';--pl-garland-pos:' + pos + ';--pl-garland-dur:' + dur + 's;--pl-garland-delay:' + delay + 's">' +
-                        '<rect class="pl-garland__cap" x="' + (LAMP_X[l] - 1.6) + '" y="' + (LAMP_Y[l] - 1.1) + '" width="3.2" height="2.2" rx="0.8"></rect>' +
-                        '<circle class="pl-garland__halo" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="8"></circle>' +
+                        ';--pl-garland-pos:' + pos + ';--pl-garland-ci:' + (color - 1) + ';--pl-garland-dur:' + dur + 's;--pl-garland-delay:' + delay + 's">' +
+                        '<circle class="pl-garland__halo" fill="url(#pl-garland-glow-' + color + ')" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="7.8"></circle>' +
                         '<circle class="pl-garland__bulb" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="' + BULB_R + '"></circle>' +
                         '<circle class="pl-garland__veil" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="' + BULB_R + '"></circle>' +
                         '<ellipse class="pl-garland__shine" cx="' + (LAMP_X[l] - 1.05) + '" cy="' + (cy - 1.15) + '" rx="0.8" ry="1.25" transform="rotate(22 ' + (LAMP_X[l] - 1.05) + ' ' + (cy - 1.15) + ')"></ellipse>' +
+                        '<rect class="pl-garland__cap" x="' + (LAMP_X[l] - 2.1) + '" y="' + (LAMP_Y[l] - 1.5) + '" width="4.2" height="2.6" rx="1.1"></rect>' +
                         '</g>'
                     );
                     lampIndex++;
