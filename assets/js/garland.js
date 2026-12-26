@@ -30,12 +30,23 @@
     var WIRE_D = 'M0 5 C 18 5 54 15 72 15 C 90 15 126 5 144 5';
     var LAMP_X = [16, 42, 72, 102, 128];
     var LAMP_Y = [6.5, 11.1, 15, 11.1, 6.5];
+    // Более широкое и плотное свечение: ядро яркое, хвост мягко тает.
     var DEFS =
         '<defs><radialGradient id="pl-garland-glow">' +
-        '<stop offset="0" stop-color="currentColor" stop-opacity="0.75"></stop>' +
-        '<stop offset="0.45" stop-color="currentColor" stop-opacity="0.28"></stop>' +
+        '<stop offset="0" stop-color="currentColor" stop-opacity="0.95"></stop>' +
+        '<stop offset="0.28" stop-color="currentColor" stop-opacity="0.62"></stop>' +
+        '<stop offset="0.6" stop-color="currentColor" stop-opacity="0.24"></stop>' +
         '<stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>' +
         '</radialGradient></defs>';
+
+    // Форма лампы: грушевидная колба под цоколем (а не плоский круг).
+    function bulbPath(x, y) {
+        return 'M' + x + ' ' + (y - 4.7) +
+            ' C' + (x + 2.7) + ' ' + (y - 4.7) + ' ' + (x + 4.4) + ' ' + (y - 2.2) + ' ' + (x + 4.4) + ' ' + (y + 0.7) +
+            ' C' + (x + 4.4) + ' ' + (y + 3.2) + ' ' + (x + 2.4) + ' ' + (y + 4.9) + ' ' + x + ' ' + (y + 4.9) +
+            ' C' + (x - 2.4) + ' ' + (y + 4.9) + ' ' + (x - 4.4) + ' ' + (y + 3.2) + ' ' + (x - 4.4) + ' ' + (y + 0.7) +
+            ' C' + (x - 4.4) + ' ' + (y - 2.2) + ' ' + (x - 2.7) + ' ' + (y - 4.7) + ' ' + x + ' ' + (y - 4.7) + ' Z';
+    }
 
     function inSeason() {
         var d = new Date(Date.now() + 5 * 3600 * 1000);
@@ -115,9 +126,10 @@
                         '<g class="pl-garland__lamp" style="color:var(--pl-garland-' + color + ')' +
                         ';--pl-garland-pos:' + pos + ';--pl-garland-dur:' + dur + 's;--pl-garland-delay:' + delay + 's">' +
                         '<rect class="pl-garland__cap" x="' + (LAMP_X[l] - 1.5) + '" y="' + (LAMP_Y[l] - 0.6) + '" width="3" height="2.4" rx="0.8"></rect>' +
-                        '<circle class="pl-garland__halo" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="8"></circle>' +
-                        '<circle class="pl-garland__bulb" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="3.4"></circle>' +
-                        '<circle class="pl-garland__veil" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="3.4"></circle>' +
+                        '<circle class="pl-garland__halo" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="16"></circle>' +
+                        '<path class="pl-garland__bulb" d="' + bulbPath(LAMP_X[l], cy) + '"></path>' +
+                        '<path class="pl-garland__veil" d="' + bulbPath(LAMP_X[l], cy) + '"></path>' +
+                        '<ellipse class="pl-garland__shine" cx="' + (LAMP_X[l] - 1.3) + '" cy="' + (cy - 1.6) + '" rx="1" ry="1.7" transform="rotate(22 ' + (LAMP_X[l] - 1.3) + ' ' + (cy - 1.6) + ')"></ellipse>' +
                         '</g>'
                     );
                     lampIndex++;

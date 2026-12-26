@@ -73,7 +73,9 @@ html.pl-season .pl-garland { display: block; }
    бледное, полупрозрачное, без свечения */
 .pl-garland__bulb {
     fill: currentColor;
-    opacity: 0.4;
+    stroke: rgba(255, 255, 255, .55);
+    stroke-width: .55;
+    opacity: 0.55;
     animation: pl-garland-idle var(--pl-garland-dur, 11s) ease-in-out infinite;
     animation-delay: var(--pl-garland-delay, 0s);
 }
@@ -82,8 +84,17 @@ html.pl-season .pl-garland { display: block; }
    сбрасывает вуаль — и загорается чистым цветом */
 .pl-garland__veil {
     fill: #fff;
-    opacity: 0.65;
+    opacity: 0.55;
     animation: pl-garland-veil-idle var(--pl-garland-dur, 11s) ease-in-out infinite;
+    animation-delay: var(--pl-garland-delay, 0s);
+}
+
+/* Блик на стекле: лампочка читается объёмной и в светлой, и в тёмной теме */
+.pl-garland__shine {
+    fill: #fff;
+    opacity: 0.72;
+    pointer-events: none;
+    animation: pl-garland-shine var(--pl-garland-dur, 11s) ease-in-out infinite;
     animation-delay: var(--pl-garland-delay, 0s);
 }
 
@@ -91,7 +102,7 @@ html.pl-season .pl-garland { display: block; }
    в defs первого сегмента (garland.js), все лампы ссылаются на него */
 .pl-garland__halo {
     fill: url(#pl-garland-glow);
-    opacity: 0;
+    opacity: 0.22;
     animation: pl-garland-halo var(--pl-garland-dur, 11s) ease-in-out infinite;
     animation-delay: var(--pl-garland-delay, 0s);
 }
@@ -100,27 +111,35 @@ html.pl-season .pl-garland { display: block; }
    лампа красиво вспыхивает — резкий всполох, откат, второй всполох,
    плавно гаснет. Цикл и фаза у каждой лампы свои (garland.js). */
 @keyframes pl-garland-idle {
-    0%, 63%, 100% { opacity: 0.4; }
+    0%, 63%, 100% { opacity: 0.55; }
     66% { opacity: 1; }
-    70% { opacity: 0.5; }
-    74% { opacity: 0.95; }
-    83% { opacity: 0.4; }
+    70% { opacity: 0.66; }
+    74% { opacity: 0.96; }
+    83% { opacity: 0.55; }
 }
 
 @keyframes pl-garland-veil-idle {
-    0%, 63%, 100% { opacity: 0.65; }
+    0%, 63%, 100% { opacity: 0.55; }
     66% { opacity: 0; }
-    70% { opacity: 0.45; }
+    70% { opacity: 0.38; }
     74% { opacity: 0.05; }
-    83% { opacity: 0.65; }
+    83% { opacity: 0.55; }
 }
 
 @keyframes pl-garland-halo {
-    0%, 63%, 100% { opacity: 0; }
-    66% { opacity: 0.5; }
-    70% { opacity: 0.12; }
-    74% { opacity: 0.35; }
-    83% { opacity: 0; }
+    0%, 63%, 100% { opacity: 0.22; }
+    66% { opacity: 0.85; }
+    70% { opacity: 0.3; }
+    74% { opacity: 0.7; }
+    83% { opacity: 0.22; }
+}
+
+@keyframes pl-garland-shine {
+    0%, 63%, 100% { opacity: 0.72; }
+    66% { opacity: 1; }
+    70% { opacity: 0.82; }
+    74% { opacity: 1; }
+    83% { opacity: 0.72; }
 }
 
 /* Режим «волна»: медленная световая волна бежит вправо. Задержка —
@@ -148,18 +167,18 @@ html.pl-season .pl-garland { display: block; }
 }
 
 @keyframes pl-garland-wave {
-    0%, 100% { opacity: 0.4; }
-    50% { opacity: 0.95; }
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
 }
 
 @keyframes pl-garland-veil-wave {
-    0%, 100% { opacity: 0.65; }
+    0%, 100% { opacity: 0.55; }
     50% { opacity: 0; }
 }
 
 @keyframes pl-garland-wave-halo {
-    0%, 100% { opacity: 0; }
-    50% { opacity: 0.35; }
+    0%, 100% { opacity: 0.22; }
+    50% { opacity: 0.72; }
 }
 
 /* Режим «шаг»: классическая бегущая гирлянда — фронт группами
@@ -187,17 +206,17 @@ html.pl-season .pl-garland { display: block; }
 
 @keyframes pl-garland-step {
     0%, 48% { opacity: 1; }
-    52%, 100% { opacity: 0.4; }
+    52%, 100% { opacity: 0.55; }
 }
 
 @keyframes pl-garland-veil-step {
     0%, 48% { opacity: 0; }
-    52%, 100% { opacity: 0.65; }
+    52%, 100% { opacity: 0.55; }
 }
 
 @keyframes pl-garland-step-halo {
-    0%, 48% { opacity: 0.28; }
-    52%, 100% { opacity: 0; }
+    0%, 48% { opacity: 0.62; }
+    52%, 100% { opacity: 0.22; }
 }
 
 /* Режим «дождь»: те же всполохи, но чаще (укороченный цикл) */
@@ -231,21 +250,21 @@ html.pl-season .pl-garland { display: block; }
 }
 
 @keyframes pl-garland-run {
-    0%, 100% { opacity: 0.4; }
+    0%, 100% { opacity: 0.55; }
     8% { opacity: 1; }
-    40% { opacity: 0.4; }
+    40% { opacity: 0.55; }
 }
 
 @keyframes pl-garland-veil-run {
-    0%, 100% { opacity: 0.5; }
+    0%, 100% { opacity: 0.55; }
     8% { opacity: 0; }
-    40% { opacity: 0.5; }
+    40% { opacity: 0.55; }
 }
 
 @keyframes pl-garland-run-halo {
-    0%, 100% { opacity: 0; }
-    8% { opacity: 0.5; }
-    40% { opacity: 0; }
+    0%, 100% { opacity: 0.22; }
+    8% { opacity: 0.9; }
+    40% { opacity: 0.22; }
 }
 
 /* Кнопка выключения гирлянды в простое (создаётся из JS) */
@@ -286,16 +305,22 @@ html.pl-season .pl-garland { display: block; }
 @media (prefers-reduced-motion: reduce) {
     .pl-garland .pl-garland__bulb {
         animation: none;
-        opacity: 0.8;
+        opacity: 0.9;
     }
 
     .pl-garland .pl-garland__veil {
         animation: none;
-        opacity: 0.2;
+        opacity: 0.25;
+    }
+
+    .pl-garland .pl-garland__shine {
+        animation: none;
+        opacity: 0.8;
     }
 
     .pl-garland .pl-garland__halo {
-        display: none;
+        animation: none;
+        opacity: 0.35;
     }
 
     .pl-garland.is-loading .pl-garland__bulb {

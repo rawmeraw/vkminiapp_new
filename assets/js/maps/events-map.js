@@ -2004,7 +2004,10 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
 
     function saveUserLocation(ll) {
         try {
-            localStorage.setItem(LOCATION_KEY, JSON.stringify({ coords: ll, ts: Date.now() }));
+            // Формат {lat,lng,ts} общий с сайтом и nearby-slider.js:
+            // геолокация, полученная в мини-аппе, подхватывается на сайте,
+            // и наоборот.
+            localStorage.setItem(LOCATION_KEY, JSON.stringify({ lat: ll[1], lng: ll[0], ts: Date.now() }));
         } catch (e) {}
     }
 
@@ -2013,9 +2016,11 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
             var raw = localStorage.getItem(LOCATION_KEY);
             if (!raw) return null;
             var data = JSON.parse(raw);
-            if (!data || !data.coords || !data.ts) return null;
+            if (!data || !data.ts) return null;
             if (Date.now() - data.ts > LOCATION_TTL) return null;
-            return data.coords;
+            if (data.coords && data.coords.length === 2) return data.coords;
+            if (isFinite(data.lat) && isFinite(data.lng)) return [data.lng, data.lat];
+            return null;
         } catch (e) { return null; }
     }
 

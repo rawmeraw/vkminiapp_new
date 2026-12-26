@@ -506,7 +506,17 @@ function cachedFetch(key, url, ttlMs){
 // чтобы выбор помнился одинаково.
 const CITY_LS_KEY = 'pl_city';
 const CITY_GEO_TRIED_KEY = 'pl_city_geo_tried';
+const CITY_GEO_ASKED_KEY = 'pl_city_geo_asked';
+const LOCATION_KEY = 'permlive_user_location';
+const LOCATION_DENIED_KEY = 'nearby_geo_denied';
 const CITY_GEO_RADIUS_KM = 150;
+function saveSharedCoords(lat, lon){
+  if(!isFinite(lat) || !isFinite(lon)) return;
+  try{
+    localStorage.setItem(LOCATION_KEY, JSON.stringify({lat:Number(lat), lng:Number(lon), ts:Date.now()}));
+    localStorage.removeItem(LOCATION_DENIED_KEY);
+  }catch(e){}
+}
 // Фолбэк из справочника City (синхронизирован с БД; точные данные — /api/cities/)
 const CITY_FALLBACK = [
   {slug:'perm', name:'Пермь', full_name:'Пермь', genitive:'Перми', timezone:'Asia/Yekaterinburg', utc_offset:5, lat:58.0095, lon:56.2778, is_default:true},
@@ -732,6 +742,7 @@ function detectGeoCity(){
     let done=false;
     const finish=(slug)=>{ if(!done){ done=true; resolve(slug||null); } };
     const apply=(lat, lon)=>{
+      saveSharedCoords(lat, lon);
       try{
         const n = nearestCity(lat, lon);
         if(n.slug && n.slug!==state.city && n.dist < CITY_GEO_RADIUS_KM){
@@ -1120,6 +1131,7 @@ function citiesGeo(){
     if(!coords) coords = await bridgeCoords();
     if(btn) btn.disabled = false;
     if(!coords){ citiesSay('Не получилось определить местоположение'); return; }
+    saveSharedCoords(coords.lat, coords.lon);
     const n = nearestCity(coords.lat, coords.lon);
     if(!n.slug){ citiesSay('Не получилось сопоставить города'); return; }
     const card = document.querySelector(`#cities-groups .city-card[data-city-slug="${n.slug}"]`);
@@ -2973,8 +2985,9 @@ function platformOffersHTML(c){
     return promos ? `<div class="vk-po-box"><h3>Промокоды Яндекс Афиши</h3>${promos}<a class="vk-po-buy mpromo-apply mpromo-apply--off" title="Сначала скопируйте промокод">Скопируйте промокод</a><span class="vk-po-adv mpromo-detail-adv" hidden></span></div>` : '';
   }
   const upd = offersUpdatedLabel(c.price_checked_at, offers.length);
-  const note = (upd ? upd + ' · ' : '')
-    + 'Мы не берем комиссию с покупки';
+  // Фразу про «не берем комиссию» убрали: у партнёров она есть,
+  // утверждение было недостоверным.
+  const note = upd;
   const rowList = [];
   offers.forEach(o=>{
     const brand = o.brand || 'default';
@@ -4090,12 +4103,17 @@ function wire(){
   // (нет pl_city) и только раз за сессию; диплинк на деталку не перебиваем
   try{
     const stored = localStorage.getItem(CITY_LS_KEY);
-    // tried — в localStorage (не sessionStorage): гео-промпт показываем
-    // один раз вообще, а не при каждом запуске, пока город не выбран.
-    const tried = localStorage.getItem(CITY_GEO_TRIED_KEY);
+    // tried — общий с сайтом localStorage-флаг: если гео уже спрашивали
+    // на сайте (или отказ сохранён в nearby_geo_denied), не показываем
+    // системный диалог повторно при запуске мини-аппа.
+    const tried = localStorage.getItem(CITY_GEO_ASKED_KEY) || localStorage.getItem(CITY_GEO_TRIED_KEY);
+    const denied = localStorage.getItem(LOCATION_DENIED_KEY) === '1';
     const hasDeepLink = /^#\/event\//.test(location.hash||'');
-    if(!stored && !tried && !hasDeepLink){
-      localStorage.setItem(CITY_GEO_TRIED_KEY, '1');
+    if(!stored && !tried && !denied && !hasDeepLink){
+      try{
+        localStorage.setItem(CITY_GEO_ASKED_KEY, String(Date.now()));
+        localStorage.setItem(CITY_GEO_TRIED_KEY, '1');
+      }catch(e){}
       detectGeoCity().then(function(slug){
         if(slug && slug!==state.city && !state.detailSlug) switchCity(slug);
       });
