@@ -39,14 +39,10 @@
         '<stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>' +
         '</radialGradient></defs>';
 
-    // Форма лампы: грушевидная колба под цоколем (а не плоский круг).
-    function bulbPath(x, y) {
-        return 'M' + x + ' ' + (y - 4.7) +
-            ' C' + (x + 2.7) + ' ' + (y - 4.7) + ' ' + (x + 4.4) + ' ' + (y - 2.2) + ' ' + (x + 4.4) + ' ' + (y + 0.7) +
-            ' C' + (x + 4.4) + ' ' + (y + 3.2) + ' ' + (x + 2.4) + ' ' + (y + 4.9) + ' ' + x + ' ' + (y + 4.9) +
-            ' C' + (x - 2.4) + ' ' + (y + 4.9) + ' ' + (x - 4.4) + ' ' + (y + 3.2) + ' ' + (x - 4.4) + ' ' + (y + 0.7) +
-            ' C' + (x - 4.4) + ' ' + (y - 2.2) + ' ' + (x - 2.7) + ' ' + (y - 4.7) + ' ' + x + ' ' + (y - 4.7) + ' Z';
-    }
+    // Лампа — круглый шарик радиусом 3.2 с маленьким цоколем сверху.
+    // Вся геометрия (включая гало) умещается в viewBox 26px, поэтому
+    // родительский контейнер с overflow-x: clip не обрезает шарики.
+    var BULB_R = 3.2;
 
     function inSeason() {
         var d = new Date(Date.now() + 5 * 3600 * 1000);
@@ -121,15 +117,15 @@
                     var dur = (9 + hash(lampIndex) * 5).toFixed(2);
                     var delay = (-hash(lampIndex + 100) * dur).toFixed(2);
                     var pos = total > 1 ? (lampIndex / (total - 1)).toFixed(4) : 0;
-                    var cy = LAMP_Y[l] + 4.4;
+                    var cy = LAMP_Y[l] + 2.9;
                     lamps.push(
                         '<g class="pl-garland__lamp" style="color:var(--pl-garland-' + color + ')' +
                         ';--pl-garland-pos:' + pos + ';--pl-garland-dur:' + dur + 's;--pl-garland-delay:' + delay + 's">' +
-                        '<rect class="pl-garland__cap" x="' + (LAMP_X[l] - 1.5) + '" y="' + (LAMP_Y[l] - 0.6) + '" width="3" height="2.4" rx="0.8"></rect>' +
-                        '<circle class="pl-garland__halo" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="16"></circle>' +
-                        '<path class="pl-garland__bulb" d="' + bulbPath(LAMP_X[l], cy) + '"></path>' +
-                        '<path class="pl-garland__veil" d="' + bulbPath(LAMP_X[l], cy) + '"></path>' +
-                        '<ellipse class="pl-garland__shine" cx="' + (LAMP_X[l] - 1.3) + '" cy="' + (cy - 1.6) + '" rx="1" ry="1.7" transform="rotate(22 ' + (LAMP_X[l] - 1.3) + ' ' + (cy - 1.6) + ')"></ellipse>' +
+                        '<rect class="pl-garland__cap" x="' + (LAMP_X[l] - 1.6) + '" y="' + (LAMP_Y[l] - 1.1) + '" width="3.2" height="2.2" rx="0.8"></rect>' +
+                        '<circle class="pl-garland__halo" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="8"></circle>' +
+                        '<circle class="pl-garland__bulb" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="' + BULB_R + '"></circle>' +
+                        '<circle class="pl-garland__veil" cx="' + LAMP_X[l] + '" cy="' + cy + '" r="' + BULB_R + '"></circle>' +
+                        '<ellipse class="pl-garland__shine" cx="' + (LAMP_X[l] - 1.05) + '" cy="' + (cy - 1.15) + '" rx="0.8" ry="1.25" transform="rotate(22 ' + (LAMP_X[l] - 1.05) + ' ' + (cy - 1.15) + ')"></ellipse>' +
                         '</g>'
                     );
                     lampIndex++;
