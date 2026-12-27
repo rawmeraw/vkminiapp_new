@@ -1,8 +1,35 @@
 /* Permlive VK Mini App — app.js (real API, timezone fix, 2 months, timeline separate) */
 const API_BASE = 'https://permlive.ru';
 const TICKET_CLICK_SOURCE = 'vkapp';
-const bridge = window.vkBridge;
-try{ bridge && bridge.send('VKWebAppInit'); }catch(e){}
+// VK Bridge грузится async (не блокирует первый рендер). Держим ссылку
+// и ждём загрузку только там, где без бриджа нельзя (launch params, инсеты).
+let bridge = window.vkBridge || null;
+const bridgeWaiters = [];
+function initBridge(b){
+  if(!b || bridge) return;
+  bridge = b;
+  try{ bridge.send('VKWebAppInit'); }catch(e){}
+  while(bridgeWaiters.length){
+    try{ bridgeWaiters.shift()(bridge); }catch(e){}
+  }
+}
+if(bridge){
+  initBridge(bridge);
+} else {
+  window.addEventListener('vk-bridge-ready', function(){
+    if(window.vkBridge) initBridge(window.vkBridge);
+  });
+}
+function whenBridge(timeoutMs){
+  if(bridge) return Promise.resolve(bridge);
+  if(window.vkBridge){ initBridge(window.vkBridge); return Promise.resolve(bridge); }
+  return new Promise(function(resolve){
+    let done = false;
+    const finish = function(b){ if(done) return; done = true; resolve(b || null); };
+    bridgeWaiters.push(finish);
+    if(timeoutMs) setTimeout(function(){ finish(bridge || null); }, timeoutMs);
+  });
+}
 (function(){
   const origFetch = window.fetch.bind(window);
   window.fetch = function(input, init){
@@ -1425,9 +1452,10 @@ async function loadData(){
     const urlParams=new URLSearchParams(window.location.search);
     vkId=urlParams.get('vk_user_id') || urlParams.get('vk_user-id') || urlParams.get('uid');
     vkName=urlParams.get('vk_name')||'';
-    if(window.vkBridge){
+    const vk = await whenBridge(2000);
+    if(vk){
       try{
-        const lp=await bridge.send('VKWebAppGetLaunchParams');
+        const lp=await vk.send('VKWebAppGetLaunchParams');
         if(lp && typeof lp==='object'){
           vkParams=lp;
           if(lp.vk_user_id) vkId=String(lp.vk_user_id);
@@ -1436,7 +1464,7 @@ async function loadData(){
       }catch(err){}
       if(!vkId){
         try{
-          const u=await bridge.send('VKWebAppGetUserInfo');
+          const u=await vk.send('VKWebAppGetUserInfo');
           if(u && u.id){ vkId=String(u.id); vkName=[u.first_name, u.last_name].filter(Boolean).join(' '); }
         }catch(err){}
       }
@@ -1477,9 +1505,9 @@ async function loadData(){
           window.PermLiveMapVk={vk_user_id: String(vkId), vk_params: vkParams||state.vkParams||null, vk_name: state.vkShortName||state.vkName||vkName||'', vk_avatar: state.vkAvatar||''};
           // эмоции могли загрузиться раньше без vk_user_id (is_mine=false) — перечитать
         }catch(err){}
-        if(window.vkBridge){
+        if(vk){
           try{
-            const u=await bridge.send('VKWebAppGetUserInfo');
+            const u=await vk.send('VKWebAppGetUserInfo');
             if(u && u.id){
               const fn=(u.first_name||'').trim(), ln=(u.last_name||'').trim();
               state.vkName=[fn, ln].filter(Boolean).join(' ')||state.vkName;
@@ -4078,12 +4106,14 @@ function wire(){
   // insets VK — в фоне, first paint их не ждёт
   (async()=>{
     try{
-      const cfg = await bridge.send('VKWebAppGetConfig');
+      const vk = await whenBridge(4000);
+      if(!vk) return;
+      const cfg = await vk.send('VKWebAppGetConfig');
       if(cfg && cfg.insets){
         document.documentElement.style.setProperty('--vk-inset-top', (cfg.insets.top||0)+'px');
         document.documentElement.style.setProperty('--vk-inset-bottom', (cfg.insets.bottom||0)+'px');
       }
-      bridge.subscribe(function(e){
+      vk.subscribe(function(e){
         if(e.detail && e.detail.type==='VKWebAppUpdateConfig'){
           const ins=e.detail.data && e.detail.data.insets;
           if(ins){
@@ -4136,7 +4166,7 @@ function wire(){
       a.classList.toggle('active', isActive);
     });
   }
-  try{ await bridge.send('VKWebAppGetLaunchParams'); }catch(e){}
+  try{ const vk = await whenBridge(1500); if(vk) await vk.send('VKWebAppGetLaunchParams'); }catch(e){}
   // глобальный catch для TLS ошибок — не роняем приложение
   window.addEventListener('unhandledrejection', function(e){
     console.warn('unhandled', e.reason);

@@ -9,22 +9,24 @@
   <link rel="icon" href="./assets/img/logo.png" sizes="any">
   <title>Живое! — Афиша Перми — VK Mini App</title>
 
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
   <link rel="preconnect" href="https://permlive.ru">
   <link rel="dns-prefetch" href="https://permlive.ru">
-  <!-- VK Bridge -->
-  <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <!-- VK Bridge: async, не блокирует парсинг и первый рендер.
+       app.js сам дождётся bridge для launch params/инсетов. -->
+  <script async src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js" onload="window.dispatchEvent(new Event('vk-bridge-ready'))"></script>
 
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <!-- Font Awesome грузим неблокирующе (как на сайте) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous"></noscript>
 
   <!-- Yandex Maps JS API v3 — ключ только для vkminiapp_new -->
   <script>window.PermLiveMapSettings={apiKey:'30ae02d3-cd24-4741-849d-947b8c46c1a9'};window.PermLiveMapData={events:[],today:'',defaultDate:'',csrf:'',mapUser:{is_auth:false}};</script>
 
   <link rel="stylesheet" href="./assets/css/style.css?v=20261225w2">
-  <link rel="stylesheet" href="./assets/css/garland.css?v=20261226g6">
+  <link rel="stylesheet" href="./assets/css/garland.css?v=20261227g1">
   <link rel="stylesheet" href="./assets/css/maps.css?v=20261215map">
 </head>
 <body>
@@ -328,7 +330,7 @@
 
   <script src="./assets/js/maps/map-core.js?v=20261212a" defer></script>
   <script src="./assets/js/maps/events-map.js?v=20261226geo" defer></script>
-  <script src="./assets/js/garland.js?v=20261226g6" defer></script>
-  <script type="module" src="./assets/js/app.js?v=20261226geo"></script>
+  <script src="./assets/js/garland.js?v=20261227g1" defer></script>
+  <script type="module" src="./assets/js/app.js?v=20261227fast"></script>
 </body>
 </html>
