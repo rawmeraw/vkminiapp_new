@@ -93,6 +93,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         YMapMarker: null,
         clusterMethod: null,
         clusterer: null,
+        clustererFeaturesAt: 0,
         toastTimer: null,
         events: (window.PermLiveMapData && window.PermLiveMapData.events) || [],
         filters: { extreme: true, hard: true, academic: true, pop: true, cinema: true, theater: true, standup: true, culture: true, other: true },
@@ -221,6 +222,8 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         return true;
     }
     function eventPassesFilters(ev) {
+        var ts = pinTimeState(ev);
+        if (ts === 'expired') return false;
         return passesTypeFilter(ev) && passesModeFilter(ev);
     }
 
@@ -487,26 +490,57 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         return 0.92 + (1.16 - 0.92) * Math.sqrt(t);
     }
 
-    // Состояние события по времени: началось 15+ минут назад — гасим пин,
-    // меньше часа до начала — ставим секундомер. start_ms считает backend
-    // (эпоха старта в поясе города события), браузер ничего не пересчитывает.
+    // Состояние события по времени: от старта до 2 часов пин плавно гаснет,
+    // через 2 часа событие исключаем из карты. Меньше часа до начала — секундомер.
+    // start_ms считает backend (эпоха старта в поясе города события), браузер ничего не пересчитывает.
     var SOON_WINDOW_MS = 60 * 60 * 1000;
-    var STARTED_DELAY_MS = 15 * 60 * 1000;
+    var PIN_FADE_MS = 2 * 60 * 60 * 1000;
 
     function pinTimeState(event) {
         var start = Number(event && event.start_ms);
         if (!isFinite(start) || !start) return '';
         var diff = start - Date.now();
-        if (diff <= -STARTED_DELAY_MS) return 'started';
+        if (diff <= -PIN_FADE_MS) return 'expired';
         if (diff > 0 && diff < SOON_WINDOW_MS) return 'soon';
         return '';
     }
 
-    function applyPinTimeState(pin, ts) {
+    function pinOpacity(event) {
+        var start = Number(event && event.start_ms);
+        if (!isFinite(start) || !start) return 1;
+        var elapsed = Date.now() - start;
+        if (elapsed <= 0) return 1;
+        if (elapsed >= PIN_FADE_MS) return 0;
+        return 1 - elapsed / PIN_FADE_MS;
+    }
+
+    function eventMatchesActiveFilters(ev) {
+        return passesTypeFilter(ev) && passesModeFilter(ev);
+    }
+
+    function eventExpiryMs(event) {
+        var start = Number(event && event.start_ms);
+        return isFinite(start) && start ? start + PIN_FADE_MS : 0;
+    }
+
+    function hasExpiredEventsToRemove() {
+        var builtAt = state.clustererFeaturesAt || 0;
+        var now = Date.now();
+        for (var i = 0; i < state.events.length; i++) {
+            var ev = state.events[i];
+            var expiry = eventExpiryMs(ev);
+            if (ev && expiry && expiry <= now && expiry > builtAt && eventMatchesActiveFilters(ev)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function applyPinTimeState(pin, ts, event) {
         if (!pin) return;
         var needSoon = ts === 'soon';
-        if (ts === 'started') pin.classList.add('pl-map-pin--started');
-        else pin.classList.remove('pl-map-pin--started');
+        pin.classList.remove('pl-map-pin--started');
+        pin.style.opacity = event ? pinOpacity(event).toFixed(3) : '';
         var badge = pin.querySelector('.pl-map-pin__urgent');
         if (needSoon && !badge) {
             badge = el('span', 'pl-map-pin__urgent');
@@ -527,23 +561,30 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
             for (var i = 0; i < pins.length; i++) {
                 var ev = findEvent(pins[i].getAttribute('data-id'));
                 if (ev) {
-                    applyPinTimeState(pins[i], pinTimeState(ev));
+                    var ts = pinTimeState(ev);
+                    applyPinTimeState(pins[i], ts, ev);
                     // Пин перешёл порог «началось» — переписываем и слой z
                     var mk = pins[i]._ymarker;
                     if (mk && pins[i]._lnglat) {
-                        mk._zBoost = pinTimeState(ev) === 'started' ? -1000000 : (ev.paid ? 30000 : 0);
+                        mk._zBoost = ev.paid ? 30000 : 0;
                         setMarkerZIndex(mk, pins[i]._lnglat, false);
                     }
                 }
+            }
+            if (hasExpiredEventsToRemove() && updateClustererFeatures()) {
+                var openEv = state.balloonOpenId && state.balloonOpenId !== 'cluster'
+                    ? findEvent(state.balloonOpenId)
+                    : null;
+                if (openEv && pinTimeState(openEv) === 'expired') closeBalloon();
             }
         } catch (err) {}
     }
 
     var pinTicker = null;
     function ensurePinTicker() {
-        // Живой таймер: раз в минуту пересматриваем «скоро/началось» у существующих пинов
+        // Живой таймер: раз в 10 секунд обновляем прозрачность и убираем истёкшие пины
         if (pinTicker) return;
-        pinTicker = setInterval(refreshPinTimeState, 60000);
+        pinTicker = setInterval(refreshPinTimeState, 10000);
     }
 
     function buildPin(event) {
@@ -559,7 +600,7 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
         btn.innerHTML = (time ? '<span class="pl-map-pin__time">' + escapeHtml(time) + '</span>' : '') +
             '<span class="pl-map-pin__title">' + escapeHtml(title) + '</span>' +
             (event.paid ? '<span class="pl-map-pin__crown" title="Концерт оплачен"><i class="fas fa-crown" aria-hidden="true"></i></span>' : '');
-        applyPinTimeState(btn, pinTimeState(event));
+        applyPinTimeState(btn, pinTimeState(event), event);
         btn.addEventListener('click', function (e) {
             e.stopPropagation();
             toggleBalloon(event, btn);
@@ -643,12 +684,9 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
             features: buildClusterFeatures(),
             marker: function (feature) {
                 var pin = buildPin(feature.properties);
-                // Начавшиеся (15+ мин от старта) — всегда ПОД неначавшими
-                // (базовый zIndex от координат ~4.7e5, поэтому -1e6 reliably гасит),
-                // оплаченные неначавшие — поверх кластеров (+20000 у кругов, +50000 у эмоций).
+                // Оплаченные — поверх кластеров (+20000 у кругов, +50000 у эмоций).
                 var evProps = feature.properties || {};
-                var startedPin = pinTimeState(evProps) === 'started';
-                var pinBoost = startedPin ? -1000000 : (evProps.paid ? 30000 : 0);
+                var pinBoost = evProps.paid ? 30000 : 0;
                 pin._zBoost = pinBoost;
                 var m = new state.YMapMarker({ coordinates: feature.geometry.coordinates, zIndex: markerZIndex(feature.geometry.coordinates) + pinBoost }, pin);
                 m._zBoost = pinBoost;
@@ -674,14 +712,19 @@ var CUSTOMIZATION = (window.PermLiveMaps && window.PermLiveMaps.customization) |
                 return cm;
             }
         });
+        state.clustererFeaturesAt = Date.now();
         return clusterer;
     }
 
     function updateClustererFeatures() {
-        if (!state.map || !state.clusterer || !state.YMapClusterer) return;
+        if (!state.map || !state.clusterer || !state.YMapClusterer) return false;
         try {
             state.clusterer.update({ features: buildClusterFeatures() });
-        } catch (err) {  }
+            state.clustererFeaturesAt = Date.now();
+            return true;
+        } catch (err) {
+            return false;
+        }
     }
 
     function renderEvents(recenter) {
