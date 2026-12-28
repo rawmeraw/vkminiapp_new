@@ -368,9 +368,13 @@ function scrollTimelineToNow(){
     if (!todayDay && !hasFuture) return;
     if (todayDay){
       const rows = Array.from(todayDay.querySelectorAll('.schedule-event'));
+      // Якорь должен быть именно на первом ещё не начавшемся концерте.
+      // Grace-период используется только для затемнения строки, но не для
+      // выбора первого будущего события: иначе уже идущий концерт мог
+      // вытеснить следующий из видимой позиции.
       target = rows.find(r=>{
         const t = startMinutes(r.dataset.time);
-        return t !== null && nowMin < t + TL_GRACE_MIN;
+        return t !== null && nowMin < t;
       }) || null;
       if (!target){
         const nextDay = days.find(el => dayKey(el) > today);
