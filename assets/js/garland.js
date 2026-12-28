@@ -107,6 +107,8 @@
         var isOff = readStore(STORAGE_KEY) === '1';
         var mode = parseInt(readStore(MODE_KEY), 10);
         if (!(mode >= 0 && mode < MODES.length)) mode = 0;
+        // Не привязываем гирлянду к каждому fetch: параллельные API-запросы
+        // иначе создают видимый строб в WebView VK.
         var loading = false;
         var pending = 0;
         var hideTimer = null;
@@ -230,30 +232,11 @@
         // Совместимость со всеми существующими вызовами старого загрузчика.
         window.PillsLoader = { show: api.show, hide: api.hide };
 
-        // Любые запросы приложения показывают бегущую волну, как раньше.
-        var nativeFetch = window.fetch;
-        if (typeof nativeFetch === 'function') {
-            window.fetch = function () {
-                api.show();
-                var p;
-                try {
-                    p = nativeFetch.apply(this, arguments);
-                } catch (e) {
-                    api.hide();
-                    throw e;
-                }
-                if (p && typeof p.then === 'function') {
-                    p.then(function (r) { api.hide(); return r; },
-                           function (e) { api.hide(); throw e; });
-                } else {
-                    api.hide();
-                }
-                return p;
-            };
-        }
-
         build();
-        updateLoading();
+        // Первый кадр сразу статичен. Анимация загрузки включается только
+        // явным вызовом Garland.show(), а не состоянием document.readyState.
+        initialLoading = false;
+        loading = false;
         apply();
 
         // Первичная загрузка: бегущие огоньки до window.load.
