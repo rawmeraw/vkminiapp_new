@@ -392,8 +392,8 @@ function scrollTimelineToNow(){
       }
     }
     if (!target) return;
-    let hh = 64;
-    try{ hh = document.querySelector('.pl-header').getBoundingClientRect().height || 64; }catch(e){}
+    let hh = 0;
+    try{ hh = document.querySelector('.pl-header').getBoundingClientRect().height || 0; }catch(e){}
     const pills = document.querySelector('#concert-container .tl-pills');
     const pillsH = pills ? pills.getBoundingClientRect().height : 0;
     const day = target.closest ? target.closest('.schedule-day') : null;
@@ -401,14 +401,18 @@ function scrollTimelineToNow(){
     const titleH = dayTitle ? dayTitle.getBoundingClientRect().height : 0;
     const targetAbs = target.getBoundingClientRect().top + window.scrollY;
     const isDay = target.classList && target.classList.contains('schedule-day');
-    // Оставляем небольшой просвет под липкими фильтрами: без него WebView
-    // иногда прокручивает дату и начало первой строки прямо под tl-pills.
-    // Прокручиваем немного меньше, чтобы дата и первая строка остались
-    // ниже липких фильтров, а не ушли под них.
-    const stickySafety = 18;
-    const top = isDay
-      ? (dayTitle ? dayTitle.getBoundingClientRect().top + window.scrollY : targetAbs) - (hh + pillsH) - stickySafety
-      : targetAbs - (hh + pillsH + titleH) - stickySafety;
+    // Якорим дату к фактическому началу области под sticky-фильтрами.
+    // Высоты берём из DOM и CSS-переменных, а не из фиксированного отступа:
+    // они меняются из-за safe-area, гирлянды и переноса фильтров.
+    let safeTop = 0, garlandH = 0;
+    try {
+      const rootStyle = getComputedStyle(document.documentElement);
+      safeTop = parseFloat(rootStyle.getPropertyValue('--vk-safe-top')) || 0;
+      garlandH = parseFloat(rootStyle.getPropertyValue('--garland-h')) || 0;
+    } catch(e) {}
+    const stickyTop = hh + safeTop + garlandH + pillsH;
+    const anchor = dayTitle || target;
+    const top = anchor.getBoundingClientRect().top + window.scrollY - stickyTop;
     const oldSpacer = document.getElementById('tl-scroll-spacer');
     if (oldSpacer) oldSpacer.remove();
     const needed = top + window.innerHeight + 24;
