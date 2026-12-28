@@ -1928,17 +1928,14 @@ function cardHTML(c, opts={}){
   const isTop10 = !!opts.rank;
   const isUpcoming = opts.mode==='upcoming';
   const isDateSlider = opts.mode==='date';
-  const isPriceDrop = opts.mode==='pricedrop';
   const rank=opts.rank? `<div class="card-rank">${opts.rank}</div>`:'';
   const ratingVal = c.display_rating||c.cached_rating||'';
   const ratingNum = parseFloat(c.cached_rating||0);
   let ratingBadge='';
   if(ratingVal && ratingNum>=4) ratingBadge = `<div class="card-rating-badge ${ratingNum>=5?'featured':''}"><i class="fa-solid fa-star"></i> ${esc(ratingVal)}</div>`;
+  // Цена внизу карточки нужна только когда нет отдельной кнопки покупки:
+  // иначе одна и та же цена дублируется в крошке и на кнопке.
   let priceTag = c.price===0? 'бесплатно' : c.price? `${c.price}руб.`: '';
-  // «Цена снизилась»: зачёркнутая старая цена + новая (как на сайте).
-  if(isPriceDrop && c.old_price && c.price){
-    priceTag = `<span class="card-price-drop"><s>${esc(String(c.old_price))}руб.</s> ${esc(String(c.price))}руб.</span>`;
-  }
   let tagHtml='';
   if(!isTop10){
     if(c.tags && c.tags.length){
@@ -1971,6 +1968,7 @@ function cardHTML(c, opts={}){
   const badges = cardBadgesHTML(c);
   // чип покупки с логотипом бренда + зачёркнутая старая цена
   const buyChip = cardBuyChipHTML(c);
+  if(buyChip) priceTag = '';
   // стопка логотипов всех реф-офферов (2+)
   const offerChips = cardOfferChipsHTML(c);
   const offerOffsetClass = state.hasAccount ? '' : ' concert-card--no-like';
