@@ -232,11 +232,11 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 .pl-map-calendar-modal__close{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.06);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
 
 /* Sliders — permlive style */
-.horizontal-slider{position:relative;padding:8px 0 12px;margin:8px 0;overflow:hidden;max-width:100%}
-.horizontal-slider .section-title{font-family:'Unbounded','Roboto Slab',Arial,sans-serif;font-size:24px;font-weight:700;display:flex;align-items:center;gap:8px;margin:14px 0 8px;color:var(--dark)}
+.horizontal-slider{position:relative;padding:8px 0 12px;margin:8px 0;overflow:visible;max-width:100%}
+.horizontal-slider .section-title{font-family:'Unbounded','Roboto Slab',Arial,sans-serif;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:14px 0 8px;color:var(--dark);position:sticky;top:calc(var(--header-h) + var(--vk-safe-top) + var(--garland-h, 0px));z-index:5;background:#fff;padding:6px 0}
 .horizontal-slider .section-title i{color:var(--red);font-size:14px}
 .horizontal-slider.top-10 .section-title i{color:#ffc107}
-.section-header-wrapper{display:flex;align-items:center;gap:8px}
+.section-header-wrapper{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
 .section-count-badge{display:inline-flex;align-items:center;padding:3px 8px;background:rgba(225,68,37,.1);color:var(--red);border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
 .top-10 .section-count-badge{display:none!important}
 .horizontal-slider-row{display:flex;gap:12px;overflow-x:auto;overflow-y:visible;padding:8px 2px 10px;scroll-behavior:smooth;scrollbar-width:none;width:100%;max-width:100%;box-sizing:border-box;-webkit-overflow-scrolling:touch}
@@ -787,7 +787,7 @@ body.pl-searching .vert-bar{display:none!important}
 /* Заголовок слайдера и чип с количеством — всегда одна строка:
    заголовок ужимается с ellipsis, чип не переносится. */
 .horizontal-slider .section-title{flex-wrap:nowrap;min-width:0}
-.horizontal-slider .section-title .section-header-wrapper{flex:1 1 auto;min-width:0}
+.horizontal-slider .section-title .section-header-wrapper{flex:0 1 auto;min-width:0}
 .horizontal-slider .section-title .section-header-wrapper>i{flex:0 0 auto}
 .horizontal-slider .section-title .section-header-wrapper>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .section-count-badge{flex:0 0 auto;white-space:nowrap}

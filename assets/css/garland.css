@@ -30,6 +30,8 @@ html.pl-season { --garland-h: 26px; }
     overflow: visible;
     pointer-events: auto;
     cursor: pointer;
+    /* Закрывает контент под гирляндой, пока липкие фильтры проходят под ней. */
+    background: #fff;
 
     /* 5 акцентных цветов; первый — фирменный акцент из design-tokens */
     --pl-garland-1: var(--pl-accent, #e14425);

@@ -1308,7 +1308,10 @@ function wireCitiesPage(){
 }
 
 function rebuildPools(){
-  const future = state.concerts.filter(c => c.date >= state.todayISO);
+  const nowMinutes = cityMinutesNow();
+  const future = state.concerts.filter(c => c.date > state.todayISO
+    || (c.date === state.todayISO && (startMinutes(c.time) === null || nowMinutes === null
+      || startMinutes(c.time) >= nowMinutes + TL_GRACE_MIN)));
   // топ-10 как на сайте: сначала is_paid, затем uncapped cached_rating, затем дата
   state.top10Pool = [...future].sort((a,b)=>{
     const paid = (Number(!!b.is_paid) - Number(!!a.is_paid));
@@ -2314,6 +2317,13 @@ function renderSlider(slider, row, list, total, type, title){
   if(row._plHtml===html) return;
   row._plHtml = html;
   row.innerHTML = html;
+  row.querySelectorAll('img.card-img').forEach(img=>{
+    img.addEventListener('error', ()=>{
+      // Не оставляем браузерный значок битой картинки: карточка сохраняет фон-заглушку.
+      img.removeAttribute('src');
+      img.style.display='none';
+    }, {once:true});
+  });
   // первые карточки — без lazy: мобильный ~2, десктоп ~5 (быстрый first paint)
   try{
     const eagerN = window.innerWidth>=768 ? 5 : 2;
