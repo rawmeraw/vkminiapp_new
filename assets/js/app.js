@@ -397,9 +397,12 @@ function scrollTimelineToNow(){
     const titleH = dayTitle ? dayTitle.getBoundingClientRect().height : 0;
     const targetAbs = target.getBoundingClientRect().top + window.scrollY;
     const isDay = target.classList && target.classList.contains('schedule-day');
+    // Оставляем небольшой просвет под липкими фильтрами: без него WebView
+    // иногда прокручивает дату и начало первой строки прямо под tl-pills.
+    const stickySafety = 14;
     const top = isDay
-      ? (dayTitle ? dayTitle.getBoundingClientRect().top + window.scrollY : targetAbs) - (hh + pillsH)
-      : targetAbs - (hh + pillsH + titleH);
+      ? (dayTitle ? dayTitle.getBoundingClientRect().top + window.scrollY : targetAbs) - (hh + pillsH) + stickySafety
+      : targetAbs - (hh + pillsH + titleH) + stickySafety;
     const oldSpacer = document.getElementById('tl-scroll-spacer');
     if (oldSpacer) oldSpacer.remove();
     const needed = top + window.innerHeight + 24;
