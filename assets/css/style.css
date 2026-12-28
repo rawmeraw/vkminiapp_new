@@ -319,6 +319,7 @@ body.map-fullscreen #app,body.pl-map-fs #app{overflow:visible !important}
 /* Стопка логотипов офферов — зеркало site card-offer-chips:
    вертикально ПОД лайком справа, не ссылки (клик — по карточке). */
 .card-offer-chips{position:absolute;top:52px;right:12px;display:flex;flex-direction:column;gap:4px;z-index:6;pointer-events:none}
+.concert-card--no-like .card-offer-chips{top:12px}
 .card-offer-chip{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.18);overflow:hidden}
 .card-offer-chip img{width:14px;height:14px;object-fit:contain;display:block}
 .card-offer-chip--mts img{filter:brightness(0) invert(1)}
@@ -738,6 +739,9 @@ body.vk-no-account .pl-map-balloon__like{display:none !important}
 .tl-pill--fresh{background:#fdecea;color:#d32f2f}
 .tl-pill--pricedrop{background:#eceff1;color:#455a64}
 .section-title{text-align:left}
+.pl-footer{text-align:center;padding:24px 16px calc(var(--tabbar-h, 56px) + 32px);color:#888;font-size:12px;line-height:1.5}
+.pl-footer p{margin:0}
+.pl-footer a{color:var(--red);text-decoration:underline;text-underline-offset:2px}
 .promo-codes-block .section-title{font-family:'Unbounded','Roboto Slab',Arial,sans-serif;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:14px 0 8px;color:var(--dark);position:sticky;top:calc(var(--header-h) + var(--vk-safe-top) + var(--garland-h, 0px));z-index:100;background:#fff;box-shadow:0 1px 0 #fff;padding:6px 0;cursor:default}
 /* Weekday-варианты плашек календаря (как на сайте) */
 .calendar-date.selected .calendar-date__wd{color:rgba(30,30,30,.6)!important;-webkit-text-fill-color:rgba(30,30,30,.6)!important}

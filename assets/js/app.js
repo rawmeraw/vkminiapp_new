@@ -1973,7 +1973,8 @@ function cardHTML(c, opts={}){
   const buyChip = cardBuyChipHTML(c);
   // стопка логотипов всех реф-офферов (2+)
   const offerChips = cardOfferChipsHTML(c);
-  return `<a class="concert-card" href="${href}" data-slug="${esc(slug)}" data-id="${c.id}" style="--card-bg-color:${esc(bg)}">
+  const offerOffsetClass = state.hasAccount ? '' : ' concert-card--no-like';
+  return `<a class="concert-card${offerOffsetClass}" href="${href}" data-slug="${esc(slug)}" data-id="${c.id}" style="--card-bg-color:${esc(bg)}">
     <div class="card-img-wrapper">${img}${rank}${ratingBadge}${badges}${heart}${offerChips}${buyChip}</div>
     <div class="card-info">
       <h3 class="card-title">${esc(c.title)}</h3>
