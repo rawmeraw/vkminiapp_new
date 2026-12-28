@@ -2,7 +2,7 @@ function initAppPromo() {
   var wrapper = document.querySelector('[data-app-promo]');
   if (!wrapper) return;
   var cookieName = 'pl_app_promo_hidden';
-  if (document.cookie.split(';').some(function (cookie) {
+  if (wrapper.querySelector('.pl-app-promo__close') && document.cookie.split(';').some(function (cookie) {
     return cookie.trim().indexOf(cookieName + '=1') === 0;
   })) {
     wrapper.remove();
@@ -10,7 +10,8 @@ function initAppPromo() {
   }
   var promo = wrapper.querySelector('.pl-app-promo');
   if (!promo || promo.dataset.initialized === 'true') return;
-  wrapper.querySelector('.pl-app-promo__close').addEventListener('click', function (event) {
+  var closeButton = wrapper.querySelector('.pl-app-promo__close');
+  if (closeButton) closeButton.addEventListener('click', function (event) {
     event.preventDefault();
     event.stopPropagation();
     document.cookie = cookieName + '=1;path=/;max-age=31536000;samesite=Lax';
