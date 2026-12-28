@@ -403,10 +403,12 @@ function scrollTimelineToNow(){
     const isDay = target.classList && target.classList.contains('schedule-day');
     // Оставляем небольшой просвет под липкими фильтрами: без него WebView
     // иногда прокручивает дату и начало первой строки прямо под tl-pills.
-    const stickySafety = 14;
+    // Прокручиваем немного меньше, чтобы дата и первая строка остались
+    // ниже липких фильтров, а не ушли под них.
+    const stickySafety = 18;
     const top = isDay
-      ? (dayTitle ? dayTitle.getBoundingClientRect().top + window.scrollY : targetAbs) - (hh + pillsH) + stickySafety
-      : targetAbs - (hh + pillsH + titleH) + stickySafety;
+      ? (dayTitle ? dayTitle.getBoundingClientRect().top + window.scrollY : targetAbs) - (hh + pillsH) - stickySafety
+      : targetAbs - (hh + pillsH + titleH) - stickySafety;
     const oldSpacer = document.getElementById('tl-scroll-spacer');
     if (oldSpacer) oldSpacer.remove();
     const needed = top + window.innerHeight + 24;
