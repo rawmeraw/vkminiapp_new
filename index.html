@@ -26,6 +26,7 @@
   <script>window.PermLiveMapSettings={apiKey:'30ae02d3-cd24-4741-849d-947b8c46c1a9'};window.PermLiveMapData={events:[],today:'',defaultDate:'',csrf:'',mapUser:{is_auth:false}};</script>
 
   <link rel="stylesheet" href="./assets/css/style.css?v=20261228fix3">
+  <link rel="stylesheet" href="./assets/css/app-promo.css?v=20261228promo1">
   <link rel="stylesheet" href="./assets/css/garland.css?v=20261228fix3">
   <link rel="stylesheet" href="./assets/css/maps.css?v=20261227time">
 </head>
@@ -56,6 +57,7 @@
           <a class="sections-dropdown-item" role="menuitem" href="#" data-section="map"><i class="fa-solid fa-location-dot"></i><span>Карта</span><i class="fa-solid fa-check" style="display:none"></i></a>
           <a class="sections-dropdown-item" role="menuitem" href="#" data-section="timeline"><i class="fa-solid fa-list-ul"></i><span>Таймлайн</span><i class="fa-solid fa-check" style="display:none"></i></a>
         </div>
+
       </div>
       <div class="sections-dropdown afisha-dropdown" id="afisha-dropdown">
         <button type="button" class="sections-dropdown-btn" id="afisha-dropdown-btn" aria-haspopup="true" aria-expanded="false" aria-label="Тип афиши">
@@ -120,6 +122,29 @@
           <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
         </div>
 
+        <div class="pl-app-promo-wrap vk-miniapp-promo" data-app-promo>
+          <button class="pl-app-promo__close" type="button" aria-label="Скрыть карточку">×</button>
+          <a class="pl-app-promo" href="https://permlive.ru/miniapp/" aria-label="Своё приложение с концертами в VK — от 100 рублей в месяц">
+            <div class="pl-app-promo__copy">
+              <span class="pl-app-promo__eyebrow"><i class="fa-brands fa-vk"></i> Для концертных площадок, баров, артистов и лейблов</span>
+              <h2>Хочешь своё приложение с концертами в VK за <em>100 ₽ в месяц?</em></h2>
+              <p>Афиша, билеты и вся нужная информация о ваших мероприятиях — прямо в вашем паблике!</p>
+              <span class="pl-app-promo__button">Посмотреть, как это работает <i class="fa-solid fa-arrow-right"></i></span>
+              <span class="pl-app-promo__social"><b>4</b> паблика уже пользуются нашим приложением</span>
+            </div>
+            <div class="pl-app-promo__visual" aria-hidden="true">
+              <div class="pl-app-promo__glow"></div>
+              <div class="pl-app-promo__shots">
+                <img class="is-active" src="https://permlive.ru/static/img/miniapp/afisha-dark.webp" alt="" loading="lazy">
+                <img src="https://permlive.ru/static/img/miniapp/detail-dark.webp" alt="" loading="lazy">
+                <img src="https://permlive.ru/static/img/miniapp/timeline-dark.webp" alt="" loading="lazy">
+                <img src="https://permlive.ru/static/img/miniapp/about-light.webp" alt="" loading="lazy">
+              </div>
+              <span class="pl-app-promo__tag">Твоя афиша. Твоё сообщество.</span>
+            </div>
+          </a>
+        </div>
+
         <!-- Промокоды Яндекс Афиши — блок кодов как на главной сайта -->
         <div class="promo-codes-block" id="promo-codes-block" style="display:none">
           <h2 class="section-title">Промокоды Яндекс Афиши</h2>
@@ -160,17 +185,6 @@
             <a class="section-count-badge" id="foryou-badge" style="display:none"></a>
           </h2>
           <div class="horizontal-slider-row" id="foryou-row"></div>
-          <div class="horizontal-slider-arrow left hidden"><i class="fas fa-chevron-left"></i></div>
-          <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
-        </div>
-
-        <!-- Набирают популярность — как на сайте (просмотры) -->
-        <div class="horizontal-slider trending" id="slider-trending" style="display:none">
-          <h2 class="section-title">
-            <a class="section-header-wrapper" id="trending-title-link" href="#"><span>В тренде</span></a>
-            <a class="section-count-badge" id="trending-badge" style="display:none"></a>
-          </h2>
-          <div class="horizontal-slider-row" id="trending-row"></div>
           <div class="horizontal-slider-arrow left hidden"><i class="fas fa-chevron-left"></i></div>
           <div class="horizontal-slider-arrow right hidden"><i class="fas fa-chevron-right"></i></div>
         </div>
@@ -331,5 +345,6 @@
   <script src="./assets/js/maps/events-map.js?v=20261227time" defer></script>
   <script src="./assets/js/garland.js?v=20261228fix3" defer></script>
   <script type="module" src="./assets/js/app.js?v=20261228timeline4"></script>
+  <script src="./assets/js/app-promo.js?v=20261228promo1" defer></script>
 </body>
 </html>

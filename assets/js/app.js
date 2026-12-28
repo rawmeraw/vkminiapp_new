@@ -1014,6 +1014,8 @@ async function switchCity(slug, opts){
   try{ renderSliderSkeletons(); }catch(e){}
   await loadData();
   try{ renderCalendarStrip(); applyFilter(); }catch(e){ console.warn('city paint failed', e); }
+  ensureAppPromoPosition();
+  if(typeof window.initAppPromo === 'function') window.initAppPromo();
   try{ if(state.tab==='map') refreshMapMarkers(); }catch(e){}
   // Восстановить режим просмотра нового города (таймлайн/дата/диапазон).
   state.selectedDate=_prevDate; state.range=_prevRange;
@@ -2288,20 +2290,6 @@ function renderSliders(){
         }
       }
     }
-    // «Набирают популярность» — по просмотрам, как на сайте.
-    if(els.sliderTrending){
-      const trendList = trendingConcerts();
-      const showTrend = trendList.length>=5;
-      els.sliderTrending.style.display = showTrend ? '' : 'none';
-      if(showTrend){
-        renderSlider(els.sliderTrending, els.trendingRow, trendList, trendList.length, 'trending', 'В тренде');
-        if(els.trendingTitleLink) els.trendingTitleLink.onclick=(e)=>{e.preventDefault(); openTimeline('trending')};
-        if(els.trendingBadge){
-          if(trendList.length>10){ els.trendingBadge.textContent=`Всего ${trendList.length}`; els.trendingBadge.style.display='inline-flex'; els.trendingBadge.onclick=(e)=>{e.preventDefault(); openTimeline('trending')}; }
-          else els.trendingBadge.style.display='none';
-        }
-      }
-    }
   } else {
     // timeline mode: hide all sliders
     els.sliderDate.style.display='none';
@@ -2406,6 +2394,14 @@ function renderSliderSkeletons(){
     if(els.top10Row) els.top10Row.innerHTML = html;
     if(els.upcomingRow) els.upcomingRow.innerHTML = html;
   }catch(e){}
+}
+
+// Плашка должна жить после реально отрисованного топа, а не зависеть от
+// промежуточного порядка блоков во время загрузки API.
+function ensureAppPromoPosition(){
+  const promo = document.querySelector('[data-app-promo]');
+  const top10 = document.getElementById('slider-top10');
+  if(promo && top10 && top10.nextElementSibling !== promo) top10.after(promo);
 }
 
 // Timeline — only when timelineMode active
